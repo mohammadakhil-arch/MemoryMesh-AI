@@ -11,7 +11,7 @@ from memorymesh.config import (
     NLI_CONTRADICTION_THRESHOLD,
     NLI_ENTAILMENT_THRESHOLD,
 )
-from memorymesh.models import MemoryRecord, MemoryStatus, ResolutionAction
+from memorymesh.models import MemoryRecord, MemoryStatus, ResolutionAction, parse_timestamp
 from memorymesh.nlp.embedder import TextEmbedder
 from memorymesh.nlp.extractor import ExtractedFact, extract_fact
 from memorymesh.nlp.nli import NLIEngine, NLIPrediction
@@ -128,7 +128,6 @@ class ContradictionEngine:
         incoming_emb = self.embedder.embed_bytes(incoming_fact.canonical_text)
 
         candidate_pool = store.list_memories(status=MemoryStatus.ACTIVE)
-        candidate_pool.extend(store.list_memories(status=MemoryStatus.MODIFIED))
         candidate_pool.extend(store.list_memories(status=MemoryStatus.CONTESTED))
 
         if not candidate_pool:
@@ -206,10 +205,18 @@ class ContradictionEngine:
             ConflictRelation.CONTEXT_DIFFERENCE: 1,
             ConflictRelation.UNRELATED: 0,
         }
-        assessments.sort(
-            key=lambda a: (priority[a.relation], a.semantic_similarity),
-            reverse=True,
-        )
+        def assessment_rank(assessment: CandidateAssessment) -> tuple[bool, int, float]:
+            target = assessment.target_memory
+            relation_priority = priority[assessment.relation]
+            same_slot = (
+                relation_priority >= priority[ConflictRelation.ENTAILMENT]
+                and bool(incoming_fact.subject and incoming_fact.attribute)
+                and _clean_subject(incoming_fact.subject) == _clean_subject(target.subject)
+                and incoming_fact.attribute == target.attribute
+            )
+            return same_slot, relation_priority, assessment.semantic_similarity
+
+        assessments.sort(key=assessment_rank, reverse=True)
 
         primary = assessments[0] if assessments else None
         if primary is None or primary.relation == ConflictRelation.UNRELATED:
@@ -427,7 +434,9 @@ class ContradictionEngine:
         ):
             if incoming_reliability + 0.15 < target_memory.confidence:
                 action = ResolutionAction.REJECT
-            elif incoming_fact.valid_from > target_memory.valid_from:
+            elif parse_timestamp(incoming_fact.valid_from) > parse_timestamp(
+                target_memory.valid_from
+            ):
                 action = ResolutionAction.REPLACE
             else:
                 action = ResolutionAction.CONTEST

@@ -6,7 +6,6 @@ from typing import Optional
 from memorymesh.core.confidence import (
     contest_confidence,
     initial_confidence,
-    reinforce_confidence,
     stale_dependency_confidence,
 )
 from memorymesh.core.contradiction import CandidateAssessment, ConflictAnalysisResult
@@ -20,6 +19,8 @@ from memorymesh.models import (
     ProvenanceStance,
     ResolutionAction,
     SourceRecord,
+    parse_timestamp,
+    utc_now_iso,
 )
 from memorymesh.storage.graph_store import MemoryGraphStore
 from memorymesh.storage.sqlite_store import SQLiteMemoryStore
@@ -60,8 +61,23 @@ class MemoryResolver:
         if assessment is None:
             action = ResolutionAction.CREATE
 
+        rejection_reason = None
+        historical_target = None
+        if (
+            assessment is not None
+            and action in {ResolutionAction.REPLACE, ResolutionAction.MODIFY, ResolutionAction.CONTEST}
+            and parse_timestamp(analysis.incoming_fact.valid_from)
+            < parse_timestamp(assessment.target_memory.valid_from)
+        ):
+            if override_action is None:
+                historical_target = self._find_backfill_target(analysis, assessment, source)
+            action = ResolutionAction.REJECT
+            rejection_reason = "Incoming claim predates the target and cannot supersede or contest it."
+
         try:
-            if action == ResolutionAction.REINFORCE and assessment is not None:
+            if historical_target is not None:
+                result = self._handle_backfill(analysis, assessment, source, historical_target)
+            elif action == ResolutionAction.REINFORCE and assessment is not None:
                 result = self._handle_reinforce(analysis, assessment, source)
             elif action == ResolutionAction.REPLACE and assessment is not None:
                 result = self._handle_replace(analysis, assessment, source)
@@ -70,7 +86,9 @@ class MemoryResolver:
             elif action == ResolutionAction.COEXIST and assessment is not None:
                 result = self._handle_coexist(analysis, assessment, source)
             elif action == ResolutionAction.REJECT and assessment is not None:
-                result = self._handle_reject(analysis, assessment, source)
+                result = self._handle_reject(
+                    analysis, assessment, source, reason=rejection_reason
+                )
             elif action == ResolutionAction.CONTEST and assessment is not None:
                 result = self._handle_contest(analysis, assessment, source)
             else:
@@ -87,6 +105,62 @@ class MemoryResolver:
         except Exception:
             self.graph_store.rebuild_from_store(self.store)
             raise
+
+    def _find_backfill_target(
+        self,
+        analysis: ConflictAnalysisResult,
+        assessment: CandidateAssessment,
+        source: SourceRecord,
+    ) -> Optional[MemoryRecord]:
+        fact = analysis.incoming_fact
+        target = assessment.target_memory
+        if (
+            source.base_reliability < 0.85
+            or fact.context_scope != target.context_scope
+            or not fact.subject
+            or fact.subject != target.subject
+            or fact.attribute != target.attribute
+        ):
+            return None
+
+        lineage = [
+            self.store.get_memory(memory_id)
+            for memory_id in self.graph_store.get_lineage(target.memory_id)
+        ]
+        earliest = min((memory for memory in lineage if memory is not None),
+                       key=lambda memory: parse_timestamp(memory.valid_from))
+        if parse_timestamp(fact.valid_from) < parse_timestamp(earliest.valid_from):
+            return earliest
+        return None
+
+    def _handle_backfill(
+        self,
+        analysis: ConflictAnalysisResult,
+        assessment: CandidateAssessment,
+        source: SourceRecord,
+        successor: MemoryRecord,
+    ) -> ResolutionResult:
+        memory = self._build_memory(analysis, source, status=MemoryStatus.HISTORICAL)
+        memory.valid_to = successor.valid_from
+        memory.superseded_by = successor.memory_id
+        edge = MemoryEdge(
+            from_memory_id=successor.memory_id,
+            to_memory_id=memory.memory_id,
+            edge_type=EdgeType.SUPERSEDES,
+            rationale="Historical claim ends at the start of the earliest known version.",
+        )
+        self.store.create_memory(memory, lineage_edge=edge)
+        self.graph_store.add_or_update_node(memory)
+        self.graph_store.add_edge(edge)
+        audit = self._log_audit(
+            analysis, source, action=ResolutionAction.CREATE, assessment=assessment,
+            resulting_mem_id=memory.memory_id, conf_before=None, conf_after=memory.confidence,
+            reason=edge.rationale,
+        )
+        return ResolutionResult(
+            action=ResolutionAction.CREATE, resulting_memory=memory, target_memory=successor,
+            audit_record=audit, analysis=analysis,
+        )
 
     def _build_memory(
         self,
@@ -127,12 +201,14 @@ class MemoryResolver:
             )
             self.graph_store.add_edge(edge)
 
-    def _propagate_staleness(self, root_memory_id: str) -> list[str]:
+    def _propagate_staleness(self, root_memory_id: str, effective_from: str) -> list[str]:
+        if parse_timestamp(effective_from) > parse_timestamp(utc_now_iso()):
+            return []
         dependents = self.graph_store.get_dependents(root_memory_id, recursive=True)
         affected: list[str] = []
         for dep_id in dependents:
             dep_mem = self.store.get_memory(dep_id)
-            if dep_mem is None or dep_mem.status in {
+            if dep_mem is None or dep_mem.is_dependent_stale or dep_mem.status in {
                 MemoryStatus.HISTORICAL,
                 MemoryStatus.REJECTED,
             }:
@@ -207,12 +283,7 @@ class MemoryResolver:
         source: SourceRecord,
     ) -> ResolutionResult:
         target = assessment.target_memory
-        new_conf, conf_reason = reinforce_confidence(
-            target.confidence, source.base_reliability
-        )
-        updated = self.store.update_memory(target.memory_id, confidence=new_conf)
-        assert updated is not None
-        self.store.add_provenance_event(
+        updated, conf_reason = self.store.record_support(
             ProvenanceEvent(
                 memory_id=target.memory_id,
                 source_id=source.source_id,
@@ -259,7 +330,7 @@ class MemoryResolver:
         self.graph_store.add_or_update_node(new_mem)
         self.graph_store.add_edge(edge)
 
-        affected = self._propagate_staleness(target.memory_id)
+        affected = self._propagate_staleness(target.memory_id, new_mem.valid_from)
         reason = assessment.rationale
         if affected:
             reason += f" Marked {len(affected)} dependent memory(ies) stale."
@@ -291,36 +362,19 @@ class MemoryResolver:
     ) -> ResolutionResult:
         target = assessment.target_memory
         new_mem = self._build_memory(analysis, source, status=MemoryStatus.ACTIVE)
-        self.store.create_memory(new_mem, record_initial_provenance=False)
-        self.store.add_provenance_event(
-            ProvenanceEvent(
-                memory_id=new_mem.memory_id,
-                source_id=source.source_id,
-                stance=ProvenanceStance.UPDATES,
-                source_confidence=new_mem.confidence,
-                observed_at=new_mem.valid_from,
-            )
-        )
-        old_updated = self.store.update_memory(
+        edge = self.store.supersede_memory(
             target.memory_id,
-            status=MemoryStatus.MODIFIED,
-            valid_to=new_mem.valid_from,
-            superseded_by=new_mem.memory_id,
+            new_mem,
+            rationale=assessment.rationale,
+            is_modification=True,
         )
-        edge = self.store.add_edge(
-            MemoryEdge(
-                from_memory_id=new_mem.memory_id,
-                to_memory_id=target.memory_id,
-                edge_type=EdgeType.MODIFIES,
-                rationale=assessment.rationale,
-            )
-        )
+        old_updated = self.store.get_memory(target.memory_id)
         if old_updated is not None:
             self.graph_store.add_or_update_node(old_updated)
         self.graph_store.add_or_update_node(new_mem)
         self.graph_store.add_edge(edge)
 
-        affected = self._propagate_staleness(target.memory_id)
+        affected = self._propagate_staleness(target.memory_id, new_mem.valid_from)
         audit = self._log_audit(
             analysis,
             source,
@@ -382,6 +436,8 @@ class MemoryResolver:
         analysis: ConflictAnalysisResult,
         assessment: CandidateAssessment,
         source: SourceRecord,
+        *,
+        reason: Optional[str] = None,
     ) -> ResolutionResult:
         target = assessment.target_memory
         rejected_mem = self._build_memory(analysis, source, status=MemoryStatus.REJECTED)
@@ -406,7 +462,7 @@ class MemoryResolver:
         )
         self.graph_store.add_or_update_node(rejected_mem)
         self.graph_store.add_edge(edge)
-        reason = (
+        reason = reason or (
             f"Rejected incoming claim from '{source.name}' "
             f"(trust={source.base_reliability:.2f}) against higher-confidence "
             f"active memory (conf={target.confidence:.2f}). {assessment.rationale}"

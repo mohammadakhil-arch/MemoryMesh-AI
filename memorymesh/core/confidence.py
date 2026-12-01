@@ -71,16 +71,17 @@ def explain_confidence(
     base_reliability: float,
 ) -> ConfidenceBreakdown:
     """Build an explainable confidence breakdown for UI and audit inspection."""
-    supports = sum(
-        1
-        for e in provenance_events
-        if e.stance in {ProvenanceStance.ASSERTS, ProvenanceStance.SUPPORTS, ProvenanceStance.UPDATES}
+    supporting_sources = {memory.source_id}
+    supporting_sources.update(
+        event.source_id for event in provenance_events
+        if event.stance in {ProvenanceStance.ASSERTS, ProvenanceStance.SUPPORTS, ProvenanceStance.UPDATES}
     )
+    supports = len(supporting_sources)
     contradictions = sum(
         1 for e in provenance_events if e.stance == ProvenanceStance.CONTRADICTS
     )
     is_contested = memory.status.value == "CONTESTED"
-    parts = [f"base_trust={base_reliability:.2f}", f"supporting_events={supports}"]
+    parts = [f"base_trust={base_reliability:.2f}", f"supporting_sources={supports}"]
     if contradictions:
         parts.append(f"contradicting_events={contradictions}")
     if is_contested:

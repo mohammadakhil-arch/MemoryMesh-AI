@@ -281,3 +281,32 @@ def test_graph_dependency_cycle_safety(store: SQLiteMemoryStore) -> None:
     graph_store = MemoryGraphStore()
     graph_store.rebuild_from_store(store)
     assert graph_store.get_dependents(m1.memory_id, recursive=True) == [m2.memory_id]
+
+def test_store_rejects_inverted_intervals_without_partial_writes(store: SQLiteMemoryStore) -> None:
+    source = store.upsert_source(SourceRecord(name="timeline"))
+    base = MemoryRecord(
+        source_id=source.source_id,
+        raw_text="Current claim",
+        canonical_text="current claim",
+        valid_from="2026-02-01T00:00:00.000002Z",
+    )
+    earlier = "2026-02-01T01:00:00.000001+01:00"
+    invalid = base.model_copy(update={"valid_to": earlier})
+    with pytest.raises(ValueError, match="valid_to"):
+        store.create_memory(invalid)
+    assert store.list_memories() == []
+
+    store.create_memory(base)
+    with pytest.raises(ValueError, match="valid_to"):
+        store.update_memory(base.memory_id, valid_to=earlier)
+    successor = MemoryRecord(
+        source_id=source.source_id,
+        raw_text="Older claim",
+        canonical_text="older claim",
+        valid_from=earlier,
+    )
+    with pytest.raises(ValueError, match="valid_to"):
+        store.supersede_memory(base.memory_id, successor, "Out of order")
+
+    assert store.list_memories() == [base]
+    assert store.list_edges() == []

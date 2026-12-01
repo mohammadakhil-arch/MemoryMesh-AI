@@ -1,5 +1,7 @@
 """Interactive NetworkX + Plotly visualization for MemoryMesh knowledge graph."""
 
+from html import escape
+from textwrap import shorten
 from typing import Optional
 
 import networkx as nx
@@ -33,6 +35,8 @@ def build_memory_graph_figure(
     *,
     status_filter: Optional[set[str]] = None,
     edge_filter: Optional[set[str]] = None,
+    focus_id: Optional[str] = None,
+    show_labels: bool = True,
 ) -> go.Figure:
     """Build an interactive Plotly figure from MemoryGraphStore."""
     g = graph_store.graph
@@ -41,9 +45,20 @@ def build_memory_graph_figure(
     selected_nodes = [
         n
         for n, data in g.nodes(data=True)
-        if not status_filter or data.get("status") in status_filter
+        if status_filter is None or data.get("status") in status_filter
     ]
-    sub = g.subgraph(selected_nodes)
+    sub = g.subgraph(selected_nodes).copy()
+    if edge_filter is not None:
+        sub.remove_edges_from(
+            [(u, v, key) for u, v, key, data in sub.edges(keys=True, data=True)
+             if data.get("edge_type") not in edge_filter]
+        )
+    if focus_id is not None:
+        neighborhood = {focus_id}
+        if focus_id in sub:
+            neighborhood.update(sub.predecessors(focus_id))
+            neighborhood.update(sub.successors(focus_id))
+        sub = sub.subgraph(neighborhood)
 
     if sub.number_of_nodes() == 0:
         fig = go.Figure()
@@ -61,8 +76,6 @@ def build_memory_graph_figure(
 
     for u, v, _, data in sub.edges(keys=True, data=True):
         etype = data.get("edge_type", "UNKNOWN")
-        if edge_filter and etype not in edge_filter:
-            continue
         grouped_edges.setdefault(etype, []).append(
             (u, v, data.get("rationale") or etype)
         )
@@ -80,7 +93,9 @@ def build_memory_graph_figure(
             ey.extend([y0, y1, None])
             mx.append((x0 + x1) / 2)
             my.append((y0 + y1) / 2)
-            mtext.append(f"{etype}: {u} -> {v}<br>{rat}")
+            origin = escape(str(g.nodes[u].get("canonical_text", u)))
+            target = escape(str(g.nodes[v].get("canonical_text", v)))
+            mtext.append(f"<b>{etype}</b><br>{origin} ? {target}<br>{escape(rat)}")
 
         color = EDGE_COLORS.get(etype, "#94a3b8")
         edge_traces.append(
@@ -89,7 +104,8 @@ def build_memory_graph_figure(
                 y=ey,
                 mode="lines",
                 line=dict(width=2, color=color),
-                name=etype,
+                name=etype.replace("_", " ").title(),
+                legendgroup=etype,
                 hoverinfo="none",
             )
         )
@@ -102,6 +118,7 @@ def build_memory_graph_figure(
                 text=mtext,
                 hoverinfo="text",
                 showlegend=False,
+                legendgroup=etype,
             )
         )
 
@@ -121,33 +138,33 @@ def build_memory_graph_figure(
         attrs = sub.nodes[nid]
         mem = mem_map.get(nid)
         status = attrs.get("status", "ACTIVE")
-        conf = float(attrs.get("confidence", 0.7))
-        stale = bool(attrs.get("is_dependent_stale", False))
+        conf = mem.confidence if mem else float(attrs.get("confidence", 0.7))
+        stale = mem.is_dependent_stale if mem else bool(attrs.get("is_dependent_stale", False))
         text_val = attrs.get("canonical_text", nid)
-        short = text_val[:34] + ("..." if len(text_val) > 34 else "")
+        short = shorten(text_val, width=31, placeholder="?")
 
         node_colors.append(STATUS_COLORS.get(status, "#94a3b8"))
         node_line_colors.append("#f97316" if stale else "#0f172a")
         node_line_widths.append(4 if stale else 2)
         node_sizes.append(18 + conf * 18)
-        node_labels.append(short)
+        node_labels.append(escape(short))
 
         ctx = mem.context_scope if mem else attrs.get("context_scope", {})
         vfrom = mem.valid_from[:19] if mem else str(attrs.get("valid_from", ""))[:19]
-        vto = mem.valid_to[:19] if mem and mem.valid_to else "Present"
+        vto = mem.valid_to[:19] if mem and mem.valid_to else "Open-ended"
         node_hover.append(
             f"<b>{nid}</b><br>"
-            f"Text: {text_val}<br>"
+            f"Text: {escape(text_val)}<br>"
             f"Status: <b>{status}</b> | Confidence: <b>{conf:.2f}</b><br>"
             f"Valid: {vfrom} -> {vto}<br>"
-            f"Context: {ctx}<br>"
+            f"Context: {escape(str(ctx))}<br>"
             f"Stale Dependency: {stale}"
         )
 
     node_trace = go.Scatter(
         x=node_x,
         y=node_y,
-        mode="markers+text",
+        mode="markers+text" if show_labels else "markers",
         text=node_labels,
         textposition="top center",
         textfont=dict(size=10, color="#e2e8f0"),
@@ -164,7 +181,8 @@ def build_memory_graph_figure(
     fig = go.Figure(data=[*edge_traces, node_trace])
     fig.update_layout(
         height=560,
-        margin=dict(l=16, r=16, t=36, b=16),
+        margin=dict(l=36, r=36, t=40, b=20),
+        hoverlabel=dict(align="left"),
         template="plotly_dark",
         legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0),
         xaxis=dict(showgrid=False, zeroline=False, showticklabels=False),

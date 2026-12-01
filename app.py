@@ -1,16 +1,21 @@
 """MemoryMesh — Conflict-Aware Long-Term AI Memory (SNH-AI-03) Streamlit Workbench."""
 
 from datetime import datetime, time as dt_time, timezone
+import hashlib
+from html import escape
 import json
 from pathlib import Path
+from threading import Lock
 from typing import Any
 
 import streamlit as st
 
+from eval.run_benchmark import CHALLENGE_DATASET, CHALLENGE_RESULTS, DATASET, RESULTS
+
 from memorymesh.config import BASE_DIR, DEFAULT_DB_PATH, DEFAULT_SOURCE_RELIABILITY
 from memorymesh.core.confidence import explain_confidence
 from memorymesh.core.engine import MemoryEngine
-from memorymesh.models import EdgeType, MemoryStatus, ResolutionAction, SourceType
+from memorymesh.models import EdgeType, MemoryStatus, ResolutionAction, SourceType, utc_now_iso
 from memorymesh.nlp.embedder import TextEmbedder
 from memorymesh.nlp.nli import NLIEngine
 from memorymesh.ui.graph_viz import build_memory_graph_figure
@@ -37,7 +42,13 @@ st.set_page_config(
 st.markdown(
     """
     <style>
-    .block-container { padding-top: 1.4rem; padding-bottom: 2rem; }
+    .block-container { padding-top: 4rem; padding-bottom: 2rem; }
+    [data-testid="stTabs"] [role="tablist"] { flex-wrap: wrap; }
+    [data-testid="stTabs"] [role="tab"] {
+        height: auto; min-height: 2.5rem; max-width: 100%;
+        white-space: normal; overflow-wrap: anywhere;
+    }
+    [data-testid="stMetricLabel"] p { white-space: normal; overflow-wrap: anywhere; }
     .mm-badge {
         display: inline-block; padding: 0.2rem 0.6rem; border-radius: 999px;
         font-size: 0.78rem; font-weight: 700; color: #fff;
@@ -70,8 +81,20 @@ def _badge_html(label: str, color: str) -> str:
     return f'<span class="mm-badge" style="background:{color};">{label}</span>'
 
 
-def load_demo_dataset(engine: MemoryEngine) -> list[dict[str, Any]]:
-    """Ingest curated conflict demo scenario covering all resolution actions."""
+@st.cache_resource
+def demo_load_lock() -> Lock:
+    return Lock()
+
+
+def load_demo_dataset(engine: MemoryEngine) -> list[dict[str, Any]] | None:
+    """Load the curated demo once into an empty workspace."""
+    with demo_load_lock():
+        if engine.store.list_memories(include_rejected=True):
+            return None
+        return _ingest_demo_steps(engine)
+
+
+def _ingest_demo_steps(engine: MemoryEngine) -> list[dict[str, Any]]:
     payload = json.loads(DEMO_FILE.read_text(encoding="utf-8"))
     step_to_mem_id: dict[str, str] = {}
     summary: list[dict[str, Any]] = []
@@ -104,6 +127,68 @@ def load_demo_dataset(engine: MemoryEngine) -> list[dict[str, Any]]:
     return summary
 
 
+def render_benchmark() -> None:
+    st.subheader("Benchmark & Evaluation")
+    selected = st.selectbox("Evaluation set", ("Original benchmark", "Challenge queries"))
+    dataset, results = (
+        (CHALLENGE_DATASET, CHALLENGE_RESULTS) if selected == "Challenge queries"
+        else (DATASET, RESULTS)
+    )
+    if not results.is_file():
+        st.info("Run the offline evaluation to populate results.")
+        return
+    report = json.loads(results.read_text(encoding="utf-8"))
+    if report["dataset_sha256"] != hashlib.sha256(dataset.read_bytes()).hexdigest():
+        st.warning("The evaluation dataset changed. Rerun the benchmark to refresh these results.")
+        return
+
+    titles = {"memorymesh": "MemoryMesh", "cosine": "Cosine-only baseline"}
+    st.caption(
+        f"{report['dataset']} ? measured {report['measured_at']} ? "
+        f"{report['repetitions']} timed warm runs per query"
+    )
+    st.dataframe(
+        [
+            {
+                "System": titles[system],
+                "Top-1 accuracy": f"{stats['correct']}/{stats['total']} ({stats['accuracy']:.1%})",
+                "Median (ms)": round(stats["median_ms"], 3),
+                "P95 (ms)": round(stats["p95_ms"], 3),
+                "Dependency warning agreement": (
+                    f"{stats['warnings_correct']}/{stats['warnings_total']}"
+                    if stats["warnings_total"] else "—"
+                ),
+            }
+            for system, stats in report["summary"].items()
+        ],
+        width="stretch", hide_index=True,
+    )
+    with st.expander("Category scores and incorrect predictions"):
+        st.dataframe(
+            [
+                {"Category": category.replace("_", " ").title(),
+                 **{titles[system]: f"{stats['correct']}/{stats['total']}"
+                    for system, stats in systems.items()}}
+                for category, systems in report["categories"].items()
+            ],
+            width="stretch", hide_index=True,
+        )
+        errors = [
+            {
+                "Case": case["id"], "System": title, "Query": case["query"],
+                "Expected claim": case["expected"], "Retrieved claim": case[system]["text"],
+                "Expected stale": case["expected_stale"], "Reported stale": case[system]["stale"],
+            }
+            for case in report["cases"]
+            for system, title in titles.items()
+            if not case[system]["correct"] or case[system]["warning_correct"] is False
+        ]
+        if errors:
+            st.dataframe(errors, width="stretch", hide_index=True)
+        else:
+            st.success("No incorrect predictions or dependency warnings.")
+
+
 def reset_database() -> None:
     db_path = Path(DEFAULT_DB_PATH)
     if db_path.exists():
@@ -121,14 +206,17 @@ with st.sidebar:
     st.divider()
 
     st.subheader("Demo & Workspace Controls")
-    if st.button("Load Demo Dataset", type="primary", use_container_width=True):
+    if st.button("Load Demo Dataset", type="primary", width="stretch"):
         with st.spinner("Ingesting conflict scenarios through hybrid NLI engine..."):
             demo_summary = load_demo_dataset(engine)
-        st.session_state["last_demo_summary"] = demo_summary
-        st.success(f"Ingested {len(demo_summary)} demo steps.")
-        st.rerun()
+        if demo_summary is None:
+            st.warning("The demo dataset can only be loaded into an empty database.")
+        else:
+            st.session_state["last_demo_summary"] = demo_summary
+            st.success(f"Ingested {len(demo_summary)} demo steps.")
+            st.rerun()
 
-    if st.button("Reset Memory Database", use_container_width=True):
+    if st.button("Reset Memory Database", width="stretch"):
         reset_database()
         st.session_state.pop("last_demo_summary", None)
         st.session_state.pop("last_ingest_result", None)
@@ -157,6 +245,7 @@ tab_dash, tab_add, tab_search, tab_graph, tab_conflict, tab_audit = st.tabs(
 )
 
 all_memories = engine.list_memories(include_rejected=True)
+memory_by_id = {memory.memory_id: memory for memory in all_memories}
 sources_by_id = {s.source_id: s for s in engine.store.list_sources()}
 audit_logs = engine.list_audit_logs(limit=200)
 
@@ -166,10 +255,12 @@ audit_logs = engine.list_audit_logs(limit=200)
 with tab_dash:
     st.header("System Overview")
     status_counts = stats.get("status_counts", {})
-    stale_memories = [m for m in all_memories if m.is_dependent_stale]
+    currently_valid = engine.list_memories(as_of=utc_now_iso())
+    stale_memories = [m for m in currently_valid if m.is_dependent_stale]
 
-    c1, c2, c3, c4, c5, c6 = st.columns(6)
-    c1.metric("Active", status_counts.get("ACTIVE", 0))
+    c1, c2, c3 = st.columns(3)
+    c4, c5, c6 = st.columns(3)
+    c1.metric("Active", sum(m.status != MemoryStatus.CONTESTED for m in currently_valid))
     c2.metric("Historical", status_counts.get("HISTORICAL", 0))
     c3.metric("Modified", status_counts.get("MODIFIED", 0))
     c4.metric("Contested", status_counts.get("CONTESTED", 0))
@@ -178,7 +269,7 @@ with tab_dash:
 
     if "last_demo_summary" in st.session_state:
         with st.expander("Last Demo Run Summary (Expected vs. Actual Resolution)", expanded=True):
-            st.dataframe(st.session_state["last_demo_summary"], use_container_width=True)
+            st.dataframe(st.session_state["last_demo_summary"], width="stretch")
 
     col_left, col_right = st.columns(2)
     with col_left:
@@ -187,7 +278,7 @@ with tab_dash:
         if edge_counts:
             st.dataframe(
                 [{"Edge Type": k, "Count": v} for k, v in edge_counts.items()],
-                use_container_width=True,
+                width="stretch",
                 hide_index=True,
             )
         else:
@@ -206,11 +297,13 @@ with tab_dash:
                     }
                     for s in sources
                 ],
-                use_container_width=True,
+                width="stretch",
                 hide_index=True,
             )
         else:
             st.info("No sources registered yet.")
+
+    render_benchmark()
 
     st.subheader("Recent Resolution Decisions")
     if audit_logs:
@@ -226,7 +319,7 @@ with tab_dash:
                 }
                 for a in audit_logs[:10]
             ],
-            use_container_width=True,
+            width="stretch",
             hide_index=True,
         )
     else:
@@ -347,7 +440,7 @@ with tab_add:
                     }
                     for a in res.analysis.assessments
                 ]
-                st.dataframe(rows, use_container_width=True, hide_index=True)
+                st.dataframe(rows, width="stretch", hide_index=True)
 
 
 # ------------------------------------------------------------------
@@ -407,17 +500,20 @@ with tab_search:
                         st.markdown(
                             f"""
                             <div class="mm-card">
-                            <strong>{m.canonical_text}</strong><br/>
+                            <strong>{escape(m.canonical_text)}</strong><br/>
                             <small>
                             ID: <code>{m.memory_id}</code> | Status: <b>{m.status.value}</b>{stale_tag} |
                             Score: <b>{hit.final_score:.3f}</b> (sim={hit.semantic_score:.2f}, ctx={hit.context_score:.2f}, conf={hit.effective_confidence:.2f})<br/>
-                            Source: {src_label} | Valid: {m.valid_from[:19]} → {m.valid_to[:19] if m.valid_to else 'Present'} | Context: {m.context_scope}
+                            Source: {escape(src_label)}<br/>
+                            Valid: {escape(m.valid_from)} → {escape(m.valid_to or 'Open-ended')}<br/>
+                            Context: {escape(str(m.context_scope))}
                             </small>
                             </div>
                             """,
                             unsafe_allow_html=True,
                         )
                         with st.expander(f"Explainability & Lineage ({m.memory_id})"):
+                            st.write(f"**Ranking:** {hit.explanation}")
                             st.write(f"**Confidence Breakdown:** {hit.confidence_breakdown.explanation}")
                             st.write(f"**Lineage IDs:** {hit.lineage_ids}")
                             st.write(f"**Conflicting IDs:** {hit.conflict_ids}")
@@ -432,7 +528,7 @@ with tab_search:
                                     }
                                     for e in hit.provenance_events
                                 ],
-                                use_container_width=True,
+                                width="stretch",
                                 hide_index=True,
                             )
             except Exception as exc:
@@ -458,13 +554,22 @@ with tab_graph:
             default=[e.value for e in EdgeType],
         )
 
+    focus_id = st.selectbox(
+        "Focus on a memory",
+        options=[None, *(m.memory_id for m in all_memories)],
+        format_func=lambda mid: memory_by_id[mid].canonical_text if mid else "All memories",
+    )
+    show_labels = st.checkbox("Show graph labels", value=len(all_memories) <= 15)
     fig = build_memory_graph_figure(
         engine.graph_store,
         all_memories,
         status_filter=set(selected_statuses),
         edge_filter=set(selected_edges),
+        focus_id=focus_id,
+        show_labels=show_labels,
     )
-    st.plotly_chart(fig, use_container_width=True)
+    st.caption("Hover over nodes and edge diamonds for details. An orange outline marks a stale dependency.")
+    st.plotly_chart(fig, width="stretch", theme=None)
 
     if all_memories:
         inspect_id = st.selectbox(
@@ -475,7 +580,7 @@ with tab_graph:
                 mid,
             ),
         )
-        mem = engine.store.get_memory(inspect_id)
+        mem = memory_by_id.get(inspect_id)
         if mem:
             prov = engine.store.get_provenance_events(mem.memory_id)
             src = sources_by_id.get(mem.source_id)
@@ -516,7 +621,7 @@ with tab_conflict:
                 }
                 for a in conflict_audits
             ],
-            use_container_width=True,
+            width="stretch",
             hide_index=True,
         )
     else:
@@ -535,7 +640,7 @@ with tab_conflict:
                 }
                 for m in stale_memories
             ],
-            use_container_width=True,
+            width="stretch",
             hide_index=True,
         )
     else:
@@ -563,7 +668,7 @@ with tab_audit:
                 }
                 for a in audit_logs
             ],
-            use_container_width=True,
+            width="stretch",
             hide_index=True,
         )
     else:
@@ -586,6 +691,6 @@ with tab_audit:
                 }
                 for m in all_memories
             ],
-            use_container_width=True,
+            width="stretch",
             hide_index=True,
         )

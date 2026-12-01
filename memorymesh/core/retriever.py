@@ -1,11 +1,14 @@
 """Context-aware semantic and temporal (time-travel) retrieval."""
 
 from dataclasses import dataclass, field
+import re
 from typing import Any, Optional
 
 from memorymesh.core.confidence import ConfidenceBreakdown, explain_confidence
 from memorymesh.core.contradiction import compute_context_overlap
-from memorymesh.models import MemoryRecord, MemoryStatus, ProvenanceEvent, decode_embedding
+from memorymesh.models import (
+    MemoryRecord, MemoryStatus, ProvenanceEvent, decode_embedding, parse_timestamp, utc_now_iso,
+)
 from memorymesh.nlp.embedder import TextEmbedder, cosine_similarity
 from memorymesh.storage.graph_store import MemoryGraphStore
 from memorymesh.storage.sqlite_store import SQLiteMemoryStore
@@ -41,6 +44,22 @@ def _score_context_for_query(
     return max(0.35, overlap), False
 
 
+def _matching_subjects(query: str, memories: list[MemoryRecord]) -> set[str]:
+    """Match whole subject phrases, preferring a longer named subject over its substring."""
+    normalized_query = " " + " ".join(re.findall(r"\w+", query.casefold())) + " "
+    matches: dict[str, str] = {}
+    for memory in memories:
+        if memory.subject:
+            phrase = " " + " ".join(re.findall(r"\w+", memory.subject.casefold())) + " "
+            if phrase.strip() and phrase in normalized_query:
+                matches[memory.memory_id] = phrase
+    phrases = set(matches.values())
+    return {
+        memory_id for memory_id, phrase in matches.items()
+        if not any(phrase != other and phrase in other for other in phrases)
+    }
+
+
 class MemoryRetriever:
     """Ranks memories using semantic similarity, context alignment, temporal window, and confidence."""
 
@@ -58,14 +77,15 @@ class MemoryRetriever:
         min_semantic: float = 0.20,
     ) -> list[RetrievalHit]:
         """Retrieve relevant memories with optional context filter and as_of time-travel."""
-        if as_of is not None:
-            pool = store.list_memories(as_of=as_of, include_rejected=False)
+        cutoff = as_of if as_of is not None else utc_now_iso()
+        if as_of is None and include_historical:
+            now = parse_timestamp(cutoff)
+            pool = [
+                memory for memory in store.list_memories()
+                if parse_timestamp(memory.valid_from) <= now
+            ]
         else:
-            pool = store.list_memories(status=MemoryStatus.ACTIVE)
-            pool.extend(store.list_memories(status=MemoryStatus.CONTESTED))
-            if include_historical:
-                pool.extend(store.list_memories(status=MemoryStatus.HISTORICAL))
-                pool.extend(store.list_memories(status=MemoryStatus.MODIFIED))
+            pool = store.list_memories(as_of=cutoff)
 
         if not pool:
             return []
@@ -73,13 +93,16 @@ class MemoryRetriever:
         query_vec = embedder.embed(query_text)
         source_cache = {s.source_id: s for s in store.list_sources()}
         hits: list[RetrievalHit] = []
+        eligible = []
+        for memory in pool:
+            context_score, mismatch = _score_context_for_query(context_scope, memory.context_scope)
+            if not mismatch:
+                eligible.append((memory, context_score))
+        subject_matches = _matching_subjects(query_text, [memory for memory, _ in eligible])
 
-        for mem in pool:
-            ctx_score, hard_mismatch = _score_context_for_query(
-                context_scope, mem.context_scope
-            )
-            if hard_mismatch:
-                continue
+        stale_ids = graph_store.stale_dependents_at(parse_timestamp(cutoff))
+        for mem, ctx_score in eligible:
+            mem = graph_store.project_staleness(mem, stale_ids)
 
             vec = decode_embedding(mem.embedding)
             if vec.size != query_vec.size:
@@ -90,6 +113,9 @@ class MemoryRetriever:
 
             eff_conf = mem.confidence * (0.85 if mem.is_dependent_stale else 1.0)
             final_score = 0.55 * sem_score + 0.25 * ctx_score + 0.20 * eff_conf
+            subject_match = mem.memory_id in subject_matches
+            if subject_match:
+                final_score = min(1.0, final_score + 0.10)
             if mem.status == MemoryStatus.CONTESTED:
                 final_score *= 0.90
 
@@ -104,6 +130,8 @@ class MemoryRetriever:
             )
             if mem.is_dependent_stale:
                 explanation += " [STALE_DEPENDENCY]"
+            if subject_match:
+                explanation += " [SUBJECT_MATCH]"
 
             hits.append(
                 RetrievalHit(

@@ -14,6 +14,12 @@ def utc_now_iso() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
+def parse_timestamp(value: str) -> datetime:
+    """Parse an ISO-8601 timestamp, interpreting naive values as UTC."""
+    parsed = datetime.fromisoformat(value)
+    return parsed if parsed.tzinfo is not None else parsed.replace(tzinfo=timezone.utc)
+
+
 def new_id(prefix: str) -> str:
     """Generate a short prefixed unique identifier."""
     return f"{prefix}_{uuid.uuid4().hex[:12]}"

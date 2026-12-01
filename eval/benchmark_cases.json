@@ -1,0 +1,202 @@
+{
+  "name": "MemoryMesh independent evaluation v1",
+  "snapshot": "2026-12-01T00:00:00Z",
+  "scenarios": [
+    {
+      "id": "runtime-upgrade", "category": "temporal",
+      "claims": [
+        {"id":"old","text":"Northwind API uses Python 3.9.","valid_from":"2024-01-01T00:00:00Z","source_type":"system_log","source":"ops"},
+        {"id":"new","text":"Northwind API migrated to Python 3.11.","valid_from":"2025-06-01T00:00:00Z","source_type":"system_log","source":"ops"}
+      ],
+      "cases": [
+        {"id":"runtime-upgrade-1","query":"Which Python release powers the Northwind API?","expected":"new"},
+        {"id":"runtime-upgrade-2","query":"What interpreter did the Northwind API run in early 2025?","expected":"old","as_of":"2025-02-12T00:00:00Z"},
+        {"id":"runtime-upgrade-3","query":"What Python version was effective on the day Northwind switched?","expected":"new","as_of":"2025-06-01T00:00:00Z"}
+      ]
+    },
+    {
+      "id": "late-inventory", "category": "temporal",
+      "claims": [
+        {"id":"current","text":"Inventory gateway uses Redis 7.2.","valid_from":"2025-07-01T00:00:00Z","source_type":"system_log","source":"ops"},
+        {"id":"prior","text":"Inventory gateway uses Redis 6.2.","valid_from":"2024-04-01T00:00:00Z","source_type":"system_log","source":"ops"},
+        {"id":"rumor","text":"Inventory gateway uses Redis 5.0.","valid_from":"2024-02-01T00:00:00Z","source_type":"unverified_chat","source":"unverified-tip"}
+      ],
+      "cases": [
+        {"id":"late-inventory-1","query":"Which Redis release does the inventory gateway use now?","expected":"current"},
+        {"id":"late-inventory-2","query":"What Redis version did the inventory gateway run in January 2025?","expected":"prior","as_of":"2025-01-18T00:00:00Z"},
+        {"id":"late-inventory-3","query":"What was the inventory gateway's Redis version at the July boundary?","expected":"current","as_of":"2025-07-01T00:00:00Z"}
+      ]
+    },
+    {
+      "id": "scheduled-upgrade", "category": "temporal",
+      "claims": [
+        {"id":"current","text":"Atlas backend uses Node.js 20.0.","valid_from":"2025-01-01T00:00:00Z","source_type":"system_log","source":"ops"},
+        {"id":"future","text":"Atlas backend migrated to Node.js 22.0.","valid_from":"2099-06-01T00:00:00Z","source_type":"system_log","source":"ops"}
+      ],
+      "cases": [
+        {"id":"scheduled-upgrade-1","query":"What version of Node is active on Atlas backend?","expected":"current"},
+        {"id":"scheduled-upgrade-2","query":"Which Node release applies one day before the Atlas migration?","expected":"current","as_of":"2099-05-31T00:00:00Z"},
+        {"id":"scheduled-upgrade-3","query":"Which Node release applies on the Atlas migration date?","expected":"future","as_of":"2099-06-01T00:00:00Z"}
+      ]
+    },
+    {
+      "id": "storage-environments", "category": "context",
+      "claims": [
+        {"id":"prod","text":"Orion cache uses Redis.","valid_from":"2025-01-01T00:00:00Z","source_type":"system_log","source":"ops","context":{"env":"prod"}},
+        {"id":"stage","text":"Orion cache uses Memcached.","valid_from":"2025-01-01T00:00:00Z","source_type":"system_log","source":"ops","context":{"env":"staging"}},
+        {"id":"dev","text":"Orion cache uses SQLite.","valid_from":"2025-01-01T00:00:00Z","source_type":"system_log","source":"ops","context":{"env":"dev"}}
+      ],
+      "cases": [
+        {"id":"storage-environments-1","query":"What backs the Orion cache?","expected":"prod","context":{"env":"prod"}},
+        {"id":"storage-environments-2","query":"Which cache backend is configured for Orion?","expected":"stage","context":{"env":"staging"}},
+        {"id":"storage-environments-3","query":"What storage does Orion use for caching?","expected":"dev","context":{"env":"dev"}}
+      ]
+    },
+    {
+      "id": "device-languages", "category": "context",
+      "claims": [
+        {"id":"desktop","text":"Rina prefers Spanish on desktop.","valid_from":"2025-02-01T00:00:00Z","source_type":"system_log","source":"ops","context":{"device":"desktop"}},
+        {"id":"mobile","text":"Rina prefers German on mobile.","valid_from":"2025-02-01T00:00:00Z","source_type":"system_log","source":"ops","context":{"device":"mobile"}},
+        {"id":"tablet","text":"Rina prefers Japanese on tablet.","valid_from":"2025-02-01T00:00:00Z","source_type":"system_log","source":"ops","context":{"device":"tablet"}}
+      ],
+      "cases": [
+        {"id":"device-languages-1","query":"Which display language does Rina prefer?","expected":"desktop","context":{"device":"desktop"}},
+        {"id":"device-languages-2","query":"What's Rina's preferred interface language?","expected":"mobile","context":{"device":"mobile"}},
+        {"id":"device-languages-3","query":"What language should the interface use for Rina?","expected":"tablet","context":{"device":"tablet"}}
+      ]
+    },
+    {
+      "id": "office-regions", "category": "context",
+      "claims": [
+        {"id":"west","text":"Meridian support opens at 08:00.","valid_from":"2025-01-01T00:00:00Z","source_type":"system_log","source":"ops","context":{"region":"west"}},
+        {"id":"east","text":"Meridian support opens at 10:00.","valid_from":"2025-01-01T00:00:00Z","source_type":"system_log","source":"ops","context":{"region":"east"}},
+        {"id":"central","text":"Meridian support opens at 09:00.","valid_from":"2025-01-01T00:00:00Z","source_type":"system_log","source":"ops","context":{"region":"central"}}
+      ],
+      "cases": [
+        {"id":"office-regions-1","query":"When does Meridian support open?","expected":"west","context":{"region":"west"}},
+        {"id":"office-regions-2","query":"When does Meridian support open?","expected":"east","context":{"region":"east"}},
+        {"id":"office-regions-3","query":"When does Meridian support open?","expected":"central","context":{"region":"central"}}
+      ]
+    },
+    {
+      "id": "auth-rumor", "category": "source_conflict",
+      "claims": [
+        {"id":"verified","text":"Payments gateway uses mutual TLS.","valid_from":"2025-01-01T00:00:00Z","source_type":"system_log","source":"ops"},
+        {"id":"rumor","text":"Payments gateway uses plain HTTP.","valid_from":"2025-03-01T00:00:00Z","source_type":"unverified_chat","source":"unverified-tip"},
+        {"id":"worker","text":"Invoice worker uses HTTPS.","valid_from":"2025-01-02T00:00:00Z","source_type":"system_log","source":"ops"}
+      ],
+      "cases": [
+        {"id":"auth-rumor-1","query":"Does the payments gateway use plain HTTP?","expected":"verified"},
+        {"id":"auth-rumor-2","query":"Which transport security does the payments gateway use?","expected":"verified"},
+        {"id":"auth-rumor-3","query":"Which protocol does the invoice worker use?","expected":"worker"}
+      ]
+    },
+    {
+      "id": "official-rollback", "category": "source_conflict",
+      "claims": [
+        {"id":"old","text":"Sparrow analytics uses PostgreSQL 14.0.","valid_from":"2025-01-01T00:00:00Z","source_type":"system_log","source":"ops"},
+        {"id":"rumor","text":"Sparrow analytics uses PostgreSQL 17.0.","valid_from":"2025-02-01T00:00:00Z","source_type":"unverified_chat","source":"unverified-tip"},
+        {"id":"new","text":"Sparrow analytics migrated to PostgreSQL 16.0.","valid_from":"2025-03-01T00:00:00Z","source_type":"system_log","source":"ops"}
+      ],
+      "cases": [
+        {"id":"official-rollback-1","query":"What PostgreSQL version runs Sparrow analytics now?","expected":"new"},
+        {"id":"official-rollback-2","query":"Was Sparrow analytics already using PostgreSQL 17 in February?","expected":"old","as_of":"2025-02-10T00:00:00Z"},
+        {"id":"official-rollback-3","query":"Which PostgreSQL version does the migration establish?","expected":"new","as_of":"2025-03-01T00:00:00Z"}
+      ]
+    },
+    {
+      "id": "duplicate-link", "category": "duplicate",
+      "claims": [
+        {"id":"old","text":"Nimbus export uses CSV.","valid_from":"2025-01-01T00:00:00Z","source_type":"system_log","source":"ops"},
+        {"id":"primary","text":"Nimbus export uses Parquet.","valid_from":"2025-04-01T00:00:00Z","source_type":"system_log","source":"ops"},
+        {"id":"copy","text":"Nimbus export uses Parquet.","valid_from":"2025-04-02T00:00:00Z","source_type":"system_log","source":"ops"},
+        {"id":"attestation","text":"Nimbus export uses Parquet.","valid_from":"2025-04-03T00:00:00Z","source_type":"admin","source":"data-team"}
+      ],
+      "cases": [
+        {"id":"duplicate-link-1","query":"What file format does Nimbus export use?","expected":"primary"},
+        {"id":"duplicate-link-2","query":"Which format did Nimbus use for exports in February?","expected":"old","as_of":"2025-02-15T00:00:00Z"},
+        {"id":"duplicate-link-3","query":"What format is confirmed by the export team?","expected":"primary","as_of":"2025-05-01T00:00:00Z"}
+      ]
+    },
+    {
+      "id": "duplicate-sources", "category": "duplicate",
+      "claims": [
+        {"id":"primary","text":"Workshop check-in requires a QR code.","valid_from":"2025-01-01T00:00:00Z","source_type":"admin","source":"ops"},
+        {"id":"repeat","text":"Workshop check-in requires a QR code.","valid_from":"2025-02-01T00:00:00Z","source_type":"admin","source":"ops"},
+        {"id":"other","text":"Workshop check-in requires a QR code.","valid_from":"2025-03-01T00:00:00Z","source_type":"user","source":"facilities"},
+        {"id":"fallback","text":"Library check-in requires a membership card.","valid_from":"2025-01-01T00:00:00Z","source_type":"admin","source":"ops"}
+      ],
+      "cases": [
+        {"id":"duplicate-sources-1","query":"What should attendees present to check in at the workshop?","expected":"primary"},
+        {"id":"duplicate-sources-2","query":"Do I need a membership card for the workshop check-in?","expected":"primary"},
+        {"id":"duplicate-sources-3","query":"What does the library require at check-in?","expected":"fallback"}
+      ]
+    },
+    {
+      "id": "scheduled-chain", "category": "dependency",
+      "claims": [
+        {"id":"old","text":"Quartz build host uses Python 3.10.","valid_from":"2025-01-01T00:00:00Z","source_type":"system_log","source":"ops"},
+        {"id":"worker","text":"Quartz packaging worker requires Python 3.10 wheels.","valid_from":"2025-01-02T00:00:00Z","source_type":"system_log","source":"ops","dependency":"old"},
+        {"id":"new","text":"Quartz build host migrated to Python 3.12.","valid_from":"2099-02-01T00:00:00Z","source_type":"system_log","source":"ops"}
+      ],
+      "cases": [
+        {"id":"scheduled-chain-1","query":"What wheels does the Quartz packaging worker require?","expected":"worker","as_of":"2099-01-31T00:00:00Z","expected_stale":false},
+        {"id":"scheduled-chain-2","query":"What wheels does the Quartz packaging worker require?","expected":"worker","as_of":"2099-02-01T00:00:00Z","expected_stale":true},
+        {"id":"scheduled-chain-3","query":"Which interpreter is installed on the Quartz build host?","expected":"new","as_of":"2099-02-02T00:00:00Z"}
+      ]
+    },
+    {
+      "id": "transitive-chain", "category": "dependency",
+      "claims": [
+        {"id":"old","text":"Cobalt service uses PHP 8.1.","valid_from":"2025-01-01T00:00:00Z","source_type":"system_log","source":"ops"},
+        {"id":"plugin","text":"Cobalt billing extension requires the PHP 8.1 ABI.","valid_from":"2025-01-02T00:00:00Z","source_type":"system_log","source":"ops","dependency":"old"},
+        {"id":"job","text":"Overnight settlement runs the Cobalt billing extension.","valid_from":"2025-01-03T00:00:00Z","source_type":"system_log","source":"ops","dependency":"plugin"},
+        {"id":"new","text":"Cobalt service migrated to PHP 8.3.","valid_from":"2025-07-01T00:00:00Z","source_type":"system_log","source":"ops"}
+      ],
+      "cases": [
+        {"id":"transitive-chain-1","query":"What ABI does the Cobalt billing extension require?","expected":"plugin","expected_stale":true},
+        {"id":"transitive-chain-2","query":"What does overnight settlement run?","expected":"job","expected_stale":true},
+        {"id":"transitive-chain-3","query":"Which version of PHP runs on the Cobalt service now?","expected":"new"}
+      ]
+    },
+    {
+      "id": "archive-rules", "category": "unseen",
+      "claims": [
+        {"id":"records","text":"Retention policy keeps signed contracts for seven years.","valid_from":"2025-01-01T00:00:00Z","source_type":"admin","source":"ops"},
+        {"id":"photos","text":"Marketing policy keeps draft photos for thirty days.","valid_from":"2025-01-01T00:00:00Z","source_type":"admin","source":"ops"},
+        {"id":"logs","text":"Audit policy keeps access logs for ninety days.","valid_from":"2025-01-01T00:00:00Z","source_type":"admin","source":"ops"}
+      ],
+      "cases": [
+        {"id":"archive-rules-1","query":"How long must executed agreements be retained?","expected":"records"},
+        {"id":"archive-rules-2","query":"When should unpublished marketing images be removed?","expected":"photos"},
+        {"id":"archive-rules-3","query":"What's the retention period for login audit trails?","expected":"logs"}
+      ]
+    },
+    {
+      "id": "public-facilities", "category": "unseen",
+      "claims": [
+        {"id":"return","text":"Museum visitors return audio guides at the south exit.","valid_from":"2025-01-01T00:00:00Z","source_type":"admin","source":"ops"},
+        {"id":"lockers","text":"Museum visitors store backpacks in the ground-floor lockers.","valid_from":"2025-01-01T00:00:00Z","source_type":"admin","source":"ops"},
+        {"id":"tickets","text":"Museum members collect timed tickets at the info desk.","valid_from":"2025-01-01T00:00:00Z","source_type":"admin","source":"ops"}
+      ],
+      "cases": [
+        {"id":"public-facilities-1","query":"Where do I hand back my audio guide when leaving?","expected":"return"},
+        {"id":"public-facilities-2","query":"Where can museum visitors put their bags?","expected":"lockers"},
+        {"id":"public-facilities-3","query":"Where should a member pick up a timed entry ticket?","expected":"tickets"}
+      ]
+    },
+    {
+      "id": "grant-program", "category": "unseen",
+      "claims": [
+        {"id":"deadline","text":"The seed grant closes on October 18.","valid_from":"2025-01-01T00:00:00Z","source_type":"admin","source":"ops"},
+        {"id":"eligibility","text":"The seed grant accepts first-year graduate teams.","valid_from":"2025-01-01T00:00:00Z","source_type":"admin","source":"ops"},
+        {"id":"funding","text":"Travel grants reimburse rail fares and conference registration.","valid_from":"2025-01-01T00:00:00Z","source_type":"admin","source":"ops"}
+      ],
+      "cases": [
+        {"id":"grant-program-1","query":"What is the final date to submit the seed grant application?","expected":"deadline"},
+        {"id":"grant-program-2","query":"Who is eligible to apply for the seed grant?","expected":"eligibility"},
+        {"id":"grant-program-3","query":"Which expenses are covered by travel grants?","expected":"funding"}
+      ]
+    }
+  ]
+}

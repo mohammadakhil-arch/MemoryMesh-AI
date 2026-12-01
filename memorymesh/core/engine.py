@@ -16,6 +16,8 @@ from memorymesh.models import (
     ResolutionAction,
     SourceRecord,
     SourceType,
+    parse_timestamp,
+    utc_now_iso,
 )
 from memorymesh.nlp.embedder import TextEmbedder
 from memorymesh.nlp.nli import NLIEngine
@@ -139,9 +141,11 @@ class MemoryEngine:
         as_of: Optional[str] = None,
         include_rejected: bool = False,
     ) -> list[MemoryRecord]:
-        return self.store.list_memories(
+        memories = self.store.list_memories(
             status=status, as_of=as_of, include_rejected=include_rejected
         )
+        stale_ids = self.graph_store.stale_dependents_at(parse_timestamp(as_of or utc_now_iso()))
+        return [self.graph_store.project_staleness(memory, stale_ids) for memory in memories]
 
     def list_audit_logs(self, limit: int = 100) -> list[DecisionAuditRecord]:
         return self.store.list_audit_logs(limit=limit)

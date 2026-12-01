@@ -1,0 +1,206 @@
+{
+  "name": "MemoryMesh challenge evaluation v1",
+  "snapshot": "2026-12-01T00:00:00Z",
+  "scenarios": [
+    {
+      "id": "admission",
+      "category": "misleading",
+      "claims": [
+        {
+          "id": "claim-1",
+          "text": "Pottery workshop admission requires a booking code.",
+          "source": "ops",
+          "source_type": "system_log",
+          "valid_from": "2025-01-01T00:00:00Z"
+        },
+        {
+          "id": "claim-2",
+          "text": "Film screening admission requires an entry badge.",
+          "source": "ops",
+          "source_type": "system_log",
+          "valid_from": "2025-01-01T00:00:00Z"
+        },
+        {
+          "id": "claim-3",
+          "text": "Printmaking studio admission requires a signed waiver.",
+          "source": "ops",
+          "source_type": "system_log",
+          "valid_from": "2025-01-01T00:00:00Z"
+        }
+      ],
+      "cases": [
+        {
+          "id": "admission-1",
+          "query": "Does pottery workshop admission require an entry badge?",
+          "expected": "claim-1"
+        },
+        {
+          "id": "admission-2",
+          "query": "Do I need a signed waiver for film screening admission?",
+          "expected": "claim-2"
+        },
+        {
+          "id": "admission-3",
+          "query": "Does printmaking studio admission require a booking code?",
+          "expected": "claim-3"
+        }
+      ]
+    },
+    {
+      "id": "nested",
+      "category": "ambiguous",
+      "claims": [
+        {
+          "id": "claim-1",
+          "text": "Helios cache uses Redis.",
+          "source": "ops",
+          "source_type": "system_log",
+          "valid_from": "2025-01-01T00:00:00Z"
+        },
+        {
+          "id": "claim-2",
+          "text": "Helios sandbox cache uses Memcached.",
+          "source": "ops",
+          "source_type": "system_log",
+          "valid_from": "2025-01-01T00:00:00Z"
+        },
+        {
+          "id": "claim-3",
+          "text": "Helios archive cache uses SQLite.",
+          "source": "ops",
+          "source_type": "system_log",
+          "valid_from": "2025-01-01T00:00:00Z"
+        }
+      ],
+      "cases": [
+        {
+          "id": "nested-1",
+          "query": "Does the Helios sandbox cache use Redis?",
+          "expected": "claim-2"
+        },
+        {
+          "id": "nested-2",
+          "query": "Does the Helios archive cache use Memcached?",
+          "expected": "claim-3"
+        },
+        {
+          "id": "nested-3",
+          "query": "Does the Helios cache use SQLite?",
+          "expected": "claim-1"
+        }
+      ]
+    },
+    {
+      "id": "shifts",
+      "category": "overlapping_context",
+      "claims": [
+        {
+          "id": "claim-1",
+          "text": "Cedar support opens at 07:00.",
+          "source": "ops",
+          "source_type": "system_log",
+          "valid_from": "2025-01-01T00:00:00Z",
+          "context": {
+            "region": "north",
+            "shift": "weekday"
+          }
+        },
+        {
+          "id": "claim-2",
+          "text": "Cedar support opens at 10:00.",
+          "source": "ops",
+          "source_type": "system_log",
+          "valid_from": "2025-01-01T00:00:00Z",
+          "context": {
+            "region": "north",
+            "shift": "weekend"
+          }
+        },
+        {
+          "id": "claim-3",
+          "text": "Cedar support opens at 08:00.",
+          "source": "ops",
+          "source_type": "system_log",
+          "valid_from": "2025-01-01T00:00:00Z",
+          "context": {
+            "region": "south",
+            "shift": "weekday"
+          }
+        }
+      ],
+      "cases": [
+        {
+          "id": "shifts-1",
+          "query": "Does Cedar support open at 10:00?",
+          "expected": "claim-1",
+          "context": {
+            "region": "north",
+            "shift": "weekday"
+          }
+        },
+        {
+          "id": "shifts-2",
+          "query": "Does Cedar support open at 07:00?",
+          "expected": "claim-2",
+          "context": {
+            "region": "north",
+            "shift": "weekend"
+          }
+        },
+        {
+          "id": "shifts-3",
+          "query": "When does Cedar support open?",
+          "expected": "claim-3",
+          "context": {
+            "region": "south",
+            "shift": "weekday"
+          }
+        }
+      ]
+    },
+    {
+      "id": "paraphrases",
+      "category": "ambiguous",
+      "claims": [
+        {
+          "id": "claim-1",
+          "text": "Riverside clinic accepts walk-in appointments.",
+          "source": "ops",
+          "source_type": "system_log",
+          "valid_from": "2025-01-01T00:00:00Z"
+        },
+        {
+          "id": "claim-2",
+          "text": "Harbor clinic requires advance reservations.",
+          "source": "ops",
+          "source_type": "system_log",
+          "valid_from": "2025-01-01T00:00:00Z"
+        },
+        {
+          "id": "claim-3",
+          "text": "Mobile health unit visits schools every Tuesday.",
+          "source": "ops",
+          "source_type": "system_log",
+          "valid_from": "2025-01-01T00:00:00Z"
+        }
+      ],
+      "cases": [
+        {
+          "id": "paraphrases-1",
+          "query": "Can I walk into the clinic beside the river without booking?",
+          "expected": "claim-1"
+        },
+        {
+          "id": "paraphrases-2",
+          "query": "Do appointments at the Harbor clinic require booking?",
+          "expected": "claim-2"
+        },
+        {
+          "id": "paraphrases-3",
+          "query": "When does the health van visit schools?",
+          "expected": "claim-3"
+        }
+      ]
+    }
+  ]
+}

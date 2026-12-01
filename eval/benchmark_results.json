@@ -1,0 +1,1743 @@
+{
+  "dataset": "MemoryMesh independent evaluation v1",
+  "dataset_sha256": "b3a466081fefbaa4bb26fddbf3104ef6903dba15e94a34eb2e742347bddb1e44",
+  "measured_at": "2026-12-01T11:57:00+00:00",
+  "repetitions": 5,
+  "summary": {
+    "memorymesh": {
+      "correct": 45,
+      "total": 45,
+      "accuracy": 1.0,
+      "median_ms": 2.4047,
+      "p95_ms": 4.7443,
+      "warnings_correct": 4,
+      "warnings_total": 4
+    },
+    "cosine": {
+      "correct": 25,
+      "total": 45,
+      "accuracy": 0.5555555555555556,
+      "median_ms": 0.0296,
+      "p95_ms": 0.0624,
+      "warnings_correct": 1,
+      "warnings_total": 4
+    }
+  },
+  "categories": {
+    "context": {
+      "memorymesh": {
+        "correct": 9,
+        "total": 9,
+        "accuracy": 1.0,
+        "median_ms": 1.9917,
+        "p95_ms": 4.2554,
+        "warnings_correct": 0,
+        "warnings_total": 0
+      },
+      "cosine": {
+        "correct": 3,
+        "total": 9,
+        "accuracy": 0.3333333333333333,
+        "median_ms": 0.0303,
+        "p95_ms": 0.0592,
+        "warnings_correct": 0,
+        "warnings_total": 0
+      }
+    },
+    "dependency": {
+      "memorymesh": {
+        "correct": 6,
+        "total": 6,
+        "accuracy": 1.0,
+        "median_ms": 3.3658,
+        "p95_ms": 5.1059,
+        "warnings_correct": 4,
+        "warnings_total": 4
+      },
+      "cosine": {
+        "correct": 4,
+        "total": 6,
+        "accuracy": 0.6666666666666666,
+        "median_ms": 0.0305,
+        "p95_ms": 0.0543,
+        "warnings_correct": 1,
+        "warnings_total": 4
+      }
+    },
+    "duplicate": {
+      "memorymesh": {
+        "correct": 6,
+        "total": 6,
+        "accuracy": 1.0,
+        "median_ms": 2.7862999999999998,
+        "p95_ms": 4.0869,
+        "warnings_correct": 0,
+        "warnings_total": 0
+      },
+      "cosine": {
+        "correct": 3,
+        "total": 6,
+        "accuracy": 0.5,
+        "median_ms": 0.03365,
+        "p95_ms": 0.0652,
+        "warnings_correct": 0,
+        "warnings_total": 0
+      }
+    },
+    "source_conflict": {
+      "memorymesh": {
+        "correct": 6,
+        "total": 6,
+        "accuracy": 1.0,
+        "median_ms": 2.2479,
+        "p95_ms": 4.3523,
+        "warnings_correct": 0,
+        "warnings_total": 0
+      },
+      "cosine": {
+        "correct": 3,
+        "total": 6,
+        "accuracy": 0.5,
+        "median_ms": 0.0302,
+        "p95_ms": 0.0518,
+        "warnings_correct": 0,
+        "warnings_total": 0
+      }
+    },
+    "temporal": {
+      "memorymesh": {
+        "correct": 9,
+        "total": 9,
+        "accuracy": 1.0,
+        "median_ms": 1.4607,
+        "p95_ms": 2.1347,
+        "warnings_correct": 0,
+        "warnings_total": 0
+      },
+      "cosine": {
+        "correct": 3,
+        "total": 9,
+        "accuracy": 0.3333333333333333,
+        "median_ms": 0.0236,
+        "p95_ms": 0.039,
+        "warnings_correct": 0,
+        "warnings_total": 0
+      }
+    },
+    "unseen": {
+      "memorymesh": {
+        "correct": 9,
+        "total": 9,
+        "accuracy": 1.0,
+        "median_ms": 3.5762,
+        "p95_ms": 6.2599,
+        "warnings_correct": 0,
+        "warnings_total": 0
+      },
+      "cosine": {
+        "correct": 9,
+        "total": 9,
+        "accuracy": 1.0,
+        "median_ms": 0.0343,
+        "p95_ms": 0.0711,
+        "warnings_correct": 0,
+        "warnings_total": 0
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "runtime-upgrade-1",
+      "category": "temporal",
+      "query": "Which Python release powers the Northwind API?",
+      "as_of": "2026-12-01T00:00:00Z",
+      "context": null,
+      "expected": "Northwind API migrated to Python 3.11.",
+      "expected_stale": null,
+      "memorymesh": {
+        "text": "Northwind API migrated to Python 3.11.",
+        "stale": false,
+        "correct": true,
+        "warning_correct": null,
+        "samples_ms": [
+          2.1347,
+          1.5255,
+          1.4012,
+          1.3596,
+          1.3544
+        ]
+      },
+      "cosine": {
+        "text": "Northwind API uses Python 3.9.",
+        "stale": false,
+        "correct": false,
+        "warning_correct": null,
+        "samples_ms": [
+          0.0636,
+          0.013,
+          0.0277,
+          0.0104,
+          0.0234
+        ]
+      }
+    },
+    {
+      "id": "runtime-upgrade-2",
+      "category": "temporal",
+      "query": "What interpreter did the Northwind API run in early 2025?",
+      "as_of": "2025-02-12T00:00:00Z",
+      "context": null,
+      "expected": "Northwind API uses Python 3.9.",
+      "expected_stale": null,
+      "memorymesh": {
+        "text": "Northwind API uses Python 3.9.",
+        "stale": false,
+        "correct": true,
+        "warning_correct": null,
+        "samples_ms": [
+          2.4047,
+          1.4607,
+          1.3293,
+          1.8097,
+          1.7943
+        ]
+      },
+      "cosine": {
+        "text": "Northwind API uses Python 3.9.",
+        "stale": false,
+        "correct": true,
+        "warning_correct": null,
+        "samples_ms": [
+          0.0291,
+          0.0095,
+          0.0237,
+          0.009,
+          0.0393
+        ]
+      }
+    },
+    {
+      "id": "runtime-upgrade-3",
+      "category": "temporal",
+      "query": "What Python version was effective on the day Northwind switched?",
+      "as_of": "2025-06-01T00:00:00Z",
+      "context": null,
+      "expected": "Northwind API migrated to Python 3.11.",
+      "expected_stale": null,
+      "memorymesh": {
+        "text": "Northwind API migrated to Python 3.11.",
+        "stale": false,
+        "correct": true,
+        "warning_correct": null,
+        "samples_ms": [
+          3.089,
+          1.6035,
+          1.4668,
+          1.2793,
+          1.3375
+        ]
+      },
+      "cosine": {
+        "text": "Northwind API uses Python 3.9.",
+        "stale": false,
+        "correct": false,
+        "warning_correct": null,
+        "samples_ms": [
+          0.0339,
+          0.0095,
+          0.0236,
+          0.009,
+          0.0227
+        ]
+      }
+    },
+    {
+      "id": "late-inventory-1",
+      "category": "temporal",
+      "query": "Which Redis release does the inventory gateway use now?",
+      "as_of": "2026-12-01T00:00:00Z",
+      "context": null,
+      "expected": "Inventory gateway uses Redis 7.2.",
+      "expected_stale": null,
+      "memorymesh": {
+        "text": "Inventory gateway uses Redis 7.2.",
+        "stale": false,
+        "correct": true,
+        "warning_correct": null,
+        "samples_ms": [
+          2.0826,
+          1.7631,
+          1.6185,
+          1.4877,
+          1.423
+        ]
+      },
+      "cosine": {
+        "text": "Inventory gateway uses Redis 6.2.",
+        "stale": false,
+        "correct": false,
+        "warning_correct": null,
+        "samples_ms": [
+          0.0351,
+          0.013,
+          0.039,
+          0.0132,
+          0.0364
+        ]
+      }
+    },
+    {
+      "id": "late-inventory-2",
+      "category": "temporal",
+      "query": "What Redis version did the inventory gateway run in January 2025?",
+      "as_of": "2025-01-18T00:00:00Z",
+      "context": null,
+      "expected": "Inventory gateway uses Redis 6.2.",
+      "expected_stale": null,
+      "memorymesh": {
+        "text": "Inventory gateway uses Redis 6.2.",
+        "stale": false,
+        "correct": true,
+        "warning_correct": null,
+        "samples_ms": [
+          1.9546,
+          1.5875,
+          1.3891,
+          1.3742,
+          1.3522
+        ]
+      },
+      "cosine": {
+        "text": "Inventory gateway uses Redis 5.0.",
+        "stale": false,
+        "correct": false,
+        "warning_correct": null,
+        "samples_ms": [
+          0.0351,
+          0.0128,
+          0.0283,
+          0.013,
+          0.0284
+        ]
+      }
+    },
+    {
+      "id": "late-inventory-3",
+      "category": "temporal",
+      "query": "What was the inventory gateway's Redis version at the July boundary?",
+      "as_of": "2025-07-01T00:00:00Z",
+      "context": null,
+      "expected": "Inventory gateway uses Redis 7.2.",
+      "expected_stale": null,
+      "memorymesh": {
+        "text": "Inventory gateway uses Redis 7.2.",
+        "stale": false,
+        "correct": true,
+        "warning_correct": null,
+        "samples_ms": [
+          2.0826,
+          1.5054,
+          1.4,
+          1.4479,
+          1.4265
+        ]
+      },
+      "cosine": {
+        "text": "Inventory gateway uses Redis 6.2.",
+        "stale": false,
+        "correct": false,
+        "warning_correct": null,
+        "samples_ms": [
+          0.0376,
+          0.0132,
+          0.0296,
+          0.0133,
+          0.0294
+        ]
+      }
+    },
+    {
+      "id": "scheduled-upgrade-1",
+      "category": "temporal",
+      "query": "What version of Node is active on Atlas backend?",
+      "as_of": "2026-12-01T00:00:00Z",
+      "context": null,
+      "expected": "Atlas backend uses Node.js 20.0.",
+      "expected_stale": null,
+      "memorymesh": {
+        "text": "Atlas backend uses Node.js 20.0.",
+        "stale": false,
+        "correct": true,
+        "warning_correct": null,
+        "samples_ms": [
+          2.0721,
+          1.5372,
+          1.3875,
+          1.3992,
+          1.3351
+        ]
+      },
+      "cosine": {
+        "text": "Atlas backend uses Node.js 20.0.",
+        "stale": false,
+        "correct": true,
+        "warning_correct": null,
+        "samples_ms": [
+          0.0365,
+          0.0091,
+          0.0237,
+          0.0088,
+          0.0245
+        ]
+      }
+    },
+    {
+      "id": "scheduled-upgrade-2",
+      "category": "temporal",
+      "query": "Which Node release applies one day before the Atlas migration?",
+      "as_of": "2099-05-31T00:00:00Z",
+      "context": null,
+      "expected": "Atlas backend uses Node.js 20.0.",
+      "expected_stale": null,
+      "memorymesh": {
+        "text": "Atlas backend uses Node.js 20.0.",
+        "stale": false,
+        "correct": true,
+        "warning_correct": null,
+        "samples_ms": [
+          1.9992,
+          1.5844,
+          1.4189,
+          1.3845,
+          1.3307
+        ]
+      },
+      "cosine": {
+        "text": "Atlas backend migrated to Node.js 22.0.",
+        "stale": false,
+        "correct": false,
+        "warning_correct": null,
+        "samples_ms": [
+          0.0316,
+          0.0117,
+          0.0233,
+          0.0091,
+          0.0235
+        ]
+      }
+    },
+    {
+      "id": "scheduled-upgrade-3",
+      "category": "temporal",
+      "query": "Which Node release applies on the Atlas migration date?",
+      "as_of": "2099-06-01T00:00:00Z",
+      "context": null,
+      "expected": "Atlas backend migrated to Node.js 22.0.",
+      "expected_stale": null,
+      "memorymesh": {
+        "text": "Atlas backend migrated to Node.js 22.0.",
+        "stale": false,
+        "correct": true,
+        "warning_correct": null,
+        "samples_ms": [
+          2.0897,
+          1.4786,
+          1.3585,
+          1.3845,
+          1.409
+        ]
+      },
+      "cosine": {
+        "text": "Atlas backend migrated to Node.js 22.0.",
+        "stale": false,
+        "correct": true,
+        "warning_correct": null,
+        "samples_ms": [
+          0.0282,
+          0.0094,
+          0.024,
+          0.0088,
+          0.0366
+        ]
+      }
+    },
+    {
+      "id": "storage-environments-1",
+      "category": "context",
+      "query": "What backs the Orion cache?",
+      "as_of": "2026-12-01T00:00:00Z",
+      "context": {
+        "env": "prod"
+      },
+      "expected": "Orion cache uses Redis.",
+      "expected_stale": null,
+      "memorymesh": {
+        "text": "Orion cache uses Redis.",
+        "stale": false,
+        "correct": true,
+        "warning_correct": null,
+        "samples_ms": [
+          3.5803,
+          1.6087,
+          1.7502,
+          2.1478,
+          1.8355
+        ]
+      },
+      "cosine": {
+        "text": "Orion cache uses Memcached.",
+        "stale": false,
+        "correct": false,
+        "warning_correct": null,
+        "samples_ms": [
+          0.0361,
+          0.0132,
+          0.0558,
+          0.1659,
+          0.0396
+        ]
+      }
+    },
+    {
+      "id": "storage-environments-2",
+      "category": "context",
+      "query": "Which cache backend is configured for Orion?",
+      "as_of": "2026-12-01T00:00:00Z",
+      "context": {
+        "env": "staging"
+      },
+      "expected": "Orion cache uses Memcached.",
+      "expected_stale": null,
+      "memorymesh": {
+        "text": "Orion cache uses Memcached.",
+        "stale": false,
+        "correct": true,
+        "warning_correct": null,
+        "samples_ms": [
+          4.4337,
+          2.6491,
+          2.5792,
+          2.532,
+          2.2918
+        ]
+      },
+      "cosine": {
+        "text": "Orion cache uses Memcached.",
+        "stale": false,
+        "correct": true,
+        "warning_correct": null,
+        "samples_ms": [
+          0.0552,
+          0.0225,
+          0.0491,
+          0.0223,
+          0.0408
+        ]
+      }
+    },
+    {
+      "id": "storage-environments-3",
+      "category": "context",
+      "query": "What storage does Orion use for caching?",
+      "as_of": "2026-12-01T00:00:00Z",
+      "context": {
+        "env": "dev"
+      },
+      "expected": "Orion cache uses SQLite.",
+      "expected_stale": null,
+      "memorymesh": {
+        "text": "Orion cache uses SQLite.",
+        "stale": false,
+        "correct": true,
+        "warning_correct": null,
+        "samples_ms": [
+          3.6374,
+          4.4994,
+          2.8025,
+          2.6001,
+          2.5151
+        ]
+      },
+      "cosine": {
+        "text": "Orion cache uses Memcached.",
+        "stale": false,
+        "correct": false,
+        "warning_correct": null,
+        "samples_ms": [
+          0.0592,
+          0.0235,
+          0.052,
+          0.022,
+          0.049
+        ]
+      }
+    },
+    {
+      "id": "device-languages-1",
+      "category": "context",
+      "query": "Which display language does Rina prefer?",
+      "as_of": "2026-12-01T00:00:00Z",
+      "context": {
+        "device": "desktop"
+      },
+      "expected": "Rina prefers Spanish on desktop.",
+      "expected_stale": null,
+      "memorymesh": {
+        "text": "Rina prefers Spanish on desktop.",
+        "stale": false,
+        "correct": true,
+        "warning_correct": null,
+        "samples_ms": [
+          2.3358,
+          1.7349,
+          1.5446,
+          1.3812,
+          1.347
+        ]
+      },
+      "cosine": {
+        "text": "Rina prefers Spanish on desktop.",
+        "stale": false,
+        "correct": true,
+        "warning_correct": null,
+        "samples_ms": [
+          0.039,
+          0.0142,
+          0.03,
+          0.0137,
+          0.0267
+        ]
+      }
+    },
+    {
+      "id": "device-languages-2",
+      "category": "context",
+      "query": "What's Rina's preferred interface language?",
+      "as_of": "2026-12-01T00:00:00Z",
+      "context": {
+        "device": "mobile"
+      },
+      "expected": "Rina prefers German on mobile.",
+      "expected_stale": null,
+      "memorymesh": {
+        "text": "Rina prefers German on mobile.",
+        "stale": false,
+        "correct": true,
+        "warning_correct": null,
+        "samples_ms": [
+          2.1224,
+          1.8525,
+          4.2554,
+          1.7256,
+          1.5541
+        ]
+      },
+      "cosine": {
+        "text": "Rina prefers Spanish on desktop.",
+        "stale": false,
+        "correct": false,
+        "warning_correct": null,
+        "samples_ms": [
+          0.0373,
+          0.013,
+          0.1486,
+          0.0371,
+          0.0299
+        ]
+      }
+    },
+    {
+      "id": "device-languages-3",
+      "category": "context",
+      "query": "What language should the interface use for Rina?",
+      "as_of": "2026-12-01T00:00:00Z",
+      "context": {
+        "device": "tablet"
+      },
+      "expected": "Rina prefers Japanese on tablet.",
+      "expected_stale": null,
+      "memorymesh": {
+        "text": "Rina prefers Japanese on tablet.",
+        "stale": false,
+        "correct": true,
+        "warning_correct": null,
+        "samples_ms": [
+          1.9598,
+          1.5918,
+          1.4812,
+          1.4095,
+          1.3771
+        ]
+      },
+      "cosine": {
+        "text": "Rina prefers Spanish on desktop.",
+        "stale": false,
+        "correct": false,
+        "warning_correct": null,
+        "samples_ms": [
+          0.0341,
+          0.0129,
+          0.0291,
+          0.0151,
+          0.0275
+        ]
+      }
+    },
+    {
+      "id": "office-regions-1",
+      "category": "context",
+      "query": "When does Meridian support open?",
+      "as_of": "2026-12-01T00:00:00Z",
+      "context": {
+        "region": "west"
+      },
+      "expected": "Meridian support opens at 08:00.",
+      "expected_stale": null,
+      "memorymesh": {
+        "text": "Meridian support opens at 08:00.",
+        "stale": false,
+        "correct": true,
+        "warning_correct": null,
+        "samples_ms": [
+          2.2749,
+          1.8554,
+          1.9917,
+          2.2894,
+          2.2347
+        ]
+      },
+      "cosine": {
+        "text": "Meridian support opens at 09:00.",
+        "stale": false,
+        "correct": false,
+        "warning_correct": null,
+        "samples_ms": [
+          0.0332,
+          0.0146,
+          0.0462,
+          0.0211,
+          0.0478
+        ]
+      }
+    },
+    {
+      "id": "office-regions-2",
+      "category": "context",
+      "query": "When does Meridian support open?",
+      "as_of": "2026-12-01T00:00:00Z",
+      "context": {
+        "region": "east"
+      },
+      "expected": "Meridian support opens at 10:00.",
+      "expected_stale": null,
+      "memorymesh": {
+        "text": "Meridian support opens at 10:00.",
+        "stale": false,
+        "correct": true,
+        "warning_correct": null,
+        "samples_ms": [
+          2.3288,
+          2.3896,
+          2.0922,
+          1.9504,
+          1.6696
+        ]
+      },
+      "cosine": {
+        "text": "Meridian support opens at 09:00.",
+        "stale": false,
+        "correct": false,
+        "warning_correct": null,
+        "samples_ms": [
+          0.0525,
+          0.0209,
+          0.0407,
+          0.0185,
+          0.0391
+        ]
+      }
+    },
+    {
+      "id": "office-regions-3",
+      "category": "context",
+      "query": "When does Meridian support open?",
+      "as_of": "2026-12-01T00:00:00Z",
+      "context": {
+        "region": "central"
+      },
+      "expected": "Meridian support opens at 09:00.",
+      "expected_stale": null,
+      "memorymesh": {
+        "text": "Meridian support opens at 09:00.",
+        "stale": false,
+        "correct": true,
+        "warning_correct": null,
+        "samples_ms": [
+          1.534,
+          1.5822,
+          2.2217,
+          1.4405,
+          1.3154
+        ]
+      },
+      "cosine": {
+        "text": "Meridian support opens at 09:00.",
+        "stale": false,
+        "correct": true,
+        "warning_correct": null,
+        "samples_ms": [
+          0.0303,
+          0.0139,
+          0.0419,
+          0.0165,
+          0.028
+        ]
+      }
+    },
+    {
+      "id": "auth-rumor-1",
+      "category": "source_conflict",
+      "query": "Does the payments gateway use plain HTTP?",
+      "as_of": "2026-12-01T00:00:00Z",
+      "context": null,
+      "expected": "Payments gateway uses mutual TLS.",
+      "expected_stale": null,
+      "memorymesh": {
+        "text": "Payments gateway uses mutual TLS.",
+        "stale": false,
+        "correct": true,
+        "warning_correct": null,
+        "samples_ms": [
+          4.7052,
+          3.4622,
+          3.0717,
+          3.7679,
+          3.1524
+        ]
+      },
+      "cosine": {
+        "text": "Payments gateway uses plain HTTP.",
+        "stale": false,
+        "correct": false,
+        "warning_correct": null,
+        "samples_ms": [
+          0.0606,
+          0.0254,
+          0.0404,
+          0.0183,
+          0.0435
+        ]
+      }
+    },
+    {
+      "id": "auth-rumor-2",
+      "category": "source_conflict",
+      "query": "Which transport security does the payments gateway use?",
+      "as_of": "2026-12-01T00:00:00Z",
+      "context": null,
+      "expected": "Payments gateway uses mutual TLS.",
+      "expected_stale": null,
+      "memorymesh": {
+        "text": "Payments gateway uses mutual TLS.",
+        "stale": false,
+        "correct": true,
+        "warning_correct": null,
+        "samples_ms": [
+          4.3523,
+          3.2651,
+          4.1154,
+          3.183,
+          2.9276
+        ]
+      },
+      "cosine": {
+        "text": "Payments gateway uses mutual TLS.",
+        "stale": false,
+        "correct": true,
+        "warning_correct": null,
+        "samples_ms": [
+          0.0518,
+          0.0219,
+          0.0502,
+          0.0212,
+          0.0387
+        ]
+      }
+    },
+    {
+      "id": "auth-rumor-3",
+      "category": "source_conflict",
+      "query": "Which protocol does the invoice worker use?",
+      "as_of": "2026-12-01T00:00:00Z",
+      "context": null,
+      "expected": "Invoice worker uses HTTPS.",
+      "expected_stale": null,
+      "memorymesh": {
+        "text": "Invoice worker uses HTTPS.",
+        "stale": false,
+        "correct": true,
+        "warning_correct": null,
+        "samples_ms": [
+          3.3691,
+          2.353,
+          1.9606,
+          2.5084,
+          2.1428
+        ]
+      },
+      "cosine": {
+        "text": "Invoice worker uses HTTPS.",
+        "stale": false,
+        "correct": true,
+        "warning_correct": null,
+        "samples_ms": [
+          0.0353,
+          0.0153,
+          0.0273,
+          0.0127,
+          0.0307
+        ]
+      }
+    },
+    {
+      "id": "official-rollback-1",
+      "category": "source_conflict",
+      "query": "What PostgreSQL version runs Sparrow analytics now?",
+      "as_of": "2026-12-01T00:00:00Z",
+      "context": null,
+      "expected": "Sparrow analytics migrated to PostgreSQL 16.0.",
+      "expected_stale": null,
+      "memorymesh": {
+        "text": "Sparrow analytics migrated to PostgreSQL 16.0.",
+        "stale": false,
+        "correct": true,
+        "warning_correct": null,
+        "samples_ms": [
+          1.9886,
+          1.552,
+          1.4206,
+          1.3582,
+          1.767
+        ]
+      },
+      "cosine": {
+        "text": "Sparrow analytics uses PostgreSQL 14.0.",
+        "stale": false,
+        "correct": false,
+        "warning_correct": null,
+        "samples_ms": [
+          0.0514,
+          0.0134,
+          0.0279,
+          0.0122,
+          0.0394
+        ]
+      }
+    },
+    {
+      "id": "official-rollback-2",
+      "category": "source_conflict",
+      "query": "Was Sparrow analytics already using PostgreSQL 17 in February?",
+      "as_of": "2025-02-10T00:00:00Z",
+      "context": null,
+      "expected": "Sparrow analytics uses PostgreSQL 14.0.",
+      "expected_stale": null,
+      "memorymesh": {
+        "text": "Sparrow analytics uses PostgreSQL 14.0.",
+        "stale": false,
+        "correct": true,
+        "warning_correct": null,
+        "samples_ms": [
+          2.7153,
+          1.6238,
+          1.4712,
+          1.8832,
+          1.9255
+        ]
+      },
+      "cosine": {
+        "text": "Sparrow analytics uses PostgreSQL 17.0.",
+        "stale": false,
+        "correct": false,
+        "warning_correct": null,
+        "samples_ms": [
+          0.0379,
+          0.0134,
+          0.0338,
+          0.0159,
+          0.0374
+        ]
+      }
+    },
+    {
+      "id": "official-rollback-3",
+      "category": "source_conflict",
+      "query": "Which PostgreSQL version does the migration establish?",
+      "as_of": "2025-03-01T00:00:00Z",
+      "context": null,
+      "expected": "Sparrow analytics migrated to PostgreSQL 16.0.",
+      "expected_stale": null,
+      "memorymesh": {
+        "text": "Sparrow analytics migrated to PostgreSQL 16.0.",
+        "stale": false,
+        "correct": true,
+        "warning_correct": null,
+        "samples_ms": [
+          2.5314,
+          1.8821,
+          1.6398,
+          1.465,
+          1.6262
+        ]
+      },
+      "cosine": {
+        "text": "Sparrow analytics migrated to PostgreSQL 16.0.",
+        "stale": false,
+        "correct": true,
+        "warning_correct": null,
+        "samples_ms": [
+          0.0431,
+          0.0171,
+          0.0297,
+          0.014,
+          0.0472
+        ]
+      }
+    },
+    {
+      "id": "duplicate-link-1",
+      "category": "duplicate",
+      "query": "What file format does Nimbus export use?",
+      "as_of": "2026-12-01T00:00:00Z",
+      "context": null,
+      "expected": "Nimbus export uses Parquet.",
+      "expected_stale": null,
+      "memorymesh": {
+        "text": "Nimbus export uses Parquet.",
+        "stale": false,
+        "correct": true,
+        "warning_correct": null,
+        "samples_ms": [
+          2.1464,
+          1.4562,
+          1.3405,
+          1.4981,
+          1.4104
+        ]
+      },
+      "cosine": {
+        "text": "Nimbus export uses CSV.",
+        "stale": false,
+        "correct": false,
+        "warning_correct": null,
+        "samples_ms": [
+          0.0359,
+          0.0168,
+          0.0321,
+          0.0167,
+          0.0324
+        ]
+      }
+    },
+    {
+      "id": "duplicate-link-2",
+      "category": "duplicate",
+      "query": "Which format did Nimbus use for exports in February?",
+      "as_of": "2025-02-15T00:00:00Z",
+      "context": null,
+      "expected": "Nimbus export uses CSV.",
+      "expected_stale": null,
+      "memorymesh": {
+        "text": "Nimbus export uses CSV.",
+        "stale": false,
+        "correct": true,
+        "warning_correct": null,
+        "samples_ms": [
+          3.1063,
+          1.6732,
+          1.5124,
+          1.4544,
+          1.3107
+        ]
+      },
+      "cosine": {
+        "text": "Nimbus export uses CSV.",
+        "stale": false,
+        "correct": true,
+        "warning_correct": null,
+        "samples_ms": [
+          0.0541,
+          0.0234,
+          0.0349,
+          0.0176,
+          0.031
+        ]
+      }
+    },
+    {
+      "id": "duplicate-link-3",
+      "category": "duplicate",
+      "query": "What format is confirmed by the export team?",
+      "as_of": "2025-05-01T00:00:00Z",
+      "context": null,
+      "expected": "Nimbus export uses Parquet.",
+      "expected_stale": null,
+      "memorymesh": {
+        "text": "Nimbus export uses Parquet.",
+        "stale": false,
+        "correct": true,
+        "warning_correct": null,
+        "samples_ms": [
+          3.2239,
+          2.2899,
+          2.6813,
+          2.9125,
+          3.1409
+        ]
+      },
+      "cosine": {
+        "text": "Nimbus export uses CSV.",
+        "stale": false,
+        "correct": false,
+        "warning_correct": null,
+        "samples_ms": [
+          0.0478,
+          0.0222,
+          0.0546,
+          0.0277,
+          0.0652
+        ]
+      }
+    },
+    {
+      "id": "duplicate-sources-1",
+      "category": "duplicate",
+      "query": "What should attendees present to check in at the workshop?",
+      "as_of": "2026-12-01T00:00:00Z",
+      "context": null,
+      "expected": "Workshop check-in requires a QR code.",
+      "expected_stale": null,
+      "memorymesh": {
+        "text": "Workshop check-in requires a QR code.",
+        "stale": false,
+        "correct": true,
+        "warning_correct": null,
+        "samples_ms": [
+          2.7599,
+          2.6351,
+          2.9176,
+          3.1273,
+          2.7677
+        ]
+      },
+      "cosine": {
+        "text": "Workshop check-in requires a QR code.",
+        "stale": false,
+        "correct": true,
+        "warning_correct": null,
+        "samples_ms": [
+          0.0429,
+          0.0181,
+          0.0547,
+          0.031,
+          0.0465
+        ]
+      }
+    },
+    {
+      "id": "duplicate-sources-2",
+      "category": "duplicate",
+      "query": "Do I need a membership card for the workshop check-in?",
+      "as_of": "2026-12-01T00:00:00Z",
+      "context": null,
+      "expected": "Workshop check-in requires a QR code.",
+      "expected_stale": null,
+      "memorymesh": {
+        "text": "Workshop check-in requires a QR code.",
+        "stale": false,
+        "correct": true,
+        "warning_correct": null,
+        "samples_ms": [
+          4.1945,
+          4.0869,
+          3.3352,
+          2.8049,
+          2.4342
+        ]
+      },
+      "cosine": {
+        "text": "Library check-in requires a membership card.",
+        "stale": false,
+        "correct": false,
+        "warning_correct": null,
+        "samples_ms": [
+          0.0581,
+          0.0277,
+          0.0487,
+          0.0248,
+          0.0378
+        ]
+      }
+    },
+    {
+      "id": "duplicate-sources-3",
+      "category": "duplicate",
+      "query": "What does the library require at check-in?",
+      "as_of": "2026-12-01T00:00:00Z",
+      "context": null,
+      "expected": "Library check-in requires a membership card.",
+      "expected_stale": null,
+      "memorymesh": {
+        "text": "Library check-in requires a membership card.",
+        "stale": false,
+        "correct": true,
+        "warning_correct": null,
+        "samples_ms": [
+          4.0067,
+          3.5498,
+          3.6217,
+          3.2472,
+          2.8103
+        ]
+      },
+      "cosine": {
+        "text": "Library check-in requires a membership card.",
+        "stale": false,
+        "correct": true,
+        "warning_correct": null,
+        "samples_ms": [
+          0.1267,
+          0.0276,
+          0.0557,
+          0.0273,
+          0.0478
+        ]
+      }
+    },
+    {
+      "id": "scheduled-chain-1",
+      "category": "dependency",
+      "query": "What wheels does the Quartz packaging worker require?",
+      "as_of": "2099-01-31T00:00:00Z",
+      "context": null,
+      "expected": "Quartz packaging worker requires Python 3.10 wheels.",
+      "expected_stale": false,
+      "memorymesh": {
+        "text": "Quartz packaging worker requires Python 3.10 wheels.",
+        "stale": false,
+        "correct": true,
+        "warning_correct": true,
+        "samples_ms": [
+          4.0044,
+          3.5368,
+          3.1604,
+          2.9443,
+          2.8244
+        ]
+      },
+      "cosine": {
+        "text": "Quartz packaging worker requires Python 3.10 wheels.",
+        "stale": false,
+        "correct": true,
+        "warning_correct": true,
+        "samples_ms": [
+          0.052,
+          0.0231,
+          0.0442,
+          0.0203,
+          0.0385
+        ]
+      }
+    },
+    {
+      "id": "scheduled-chain-2",
+      "category": "dependency",
+      "query": "What wheels does the Quartz packaging worker require?",
+      "as_of": "2099-02-01T00:00:00Z",
+      "context": null,
+      "expected": "Quartz packaging worker requires Python 3.10 wheels.",
+      "expected_stale": true,
+      "memorymesh": {
+        "text": "Quartz packaging worker requires Python 3.10 wheels.",
+        "stale": true,
+        "correct": true,
+        "warning_correct": true,
+        "samples_ms": [
+          2.6197,
+          1.9628,
+          1.9132,
+          1.8973,
+          1.8132
+        ]
+      },
+      "cosine": {
+        "text": "Quartz packaging worker requires Python 3.10 wheels.",
+        "stale": false,
+        "correct": true,
+        "warning_correct": false,
+        "samples_ms": [
+          0.033,
+          0.0138,
+          0.0288,
+          0.0123,
+          0.0266
+        ]
+      }
+    },
+    {
+      "id": "scheduled-chain-3",
+      "category": "dependency",
+      "query": "Which interpreter is installed on the Quartz build host?",
+      "as_of": "2099-02-02T00:00:00Z",
+      "context": null,
+      "expected": "Quartz build host migrated to Python 3.12.",
+      "expected_stale": null,
+      "memorymesh": {
+        "text": "Quartz build host migrated to Python 3.12.",
+        "stale": false,
+        "correct": true,
+        "warning_correct": null,
+        "samples_ms": [
+          3.7621,
+          3.5568,
+          4.042,
+          3.3074,
+          3.1883
+        ]
+      },
+      "cosine": {
+        "text": "Quartz build host uses Python 3.10.",
+        "stale": false,
+        "correct": false,
+        "warning_correct": null,
+        "samples_ms": [
+          0.0515,
+          0.0215,
+          0.0506,
+          0.0219,
+          0.0459
+        ]
+      }
+    },
+    {
+      "id": "transitive-chain-1",
+      "category": "dependency",
+      "query": "What ABI does the Cobalt billing extension require?",
+      "as_of": "2026-12-01T00:00:00Z",
+      "context": null,
+      "expected": "Cobalt billing extension requires the PHP 8.1 ABI.",
+      "expected_stale": true,
+      "memorymesh": {
+        "text": "Cobalt billing extension requires the PHP 8.1 ABI.",
+        "stale": true,
+        "correct": true,
+        "warning_correct": true,
+        "samples_ms": [
+          5.1059,
+          3.7259,
+          3.4242,
+          3.8804,
+          3.5842
+        ]
+      },
+      "cosine": {
+        "text": "Cobalt billing extension requires the PHP 8.1 ABI.",
+        "stale": false,
+        "correct": true,
+        "warning_correct": false,
+        "samples_ms": [
+          0.0521,
+          0.0246,
+          0.0501,
+          0.0236,
+          0.0473
+        ]
+      }
+    },
+    {
+      "id": "transitive-chain-2",
+      "category": "dependency",
+      "query": "What does overnight settlement run?",
+      "as_of": "2026-12-01T00:00:00Z",
+      "context": null,
+      "expected": "Overnight settlement runs the Cobalt billing extension.",
+      "expected_stale": true,
+      "memorymesh": {
+        "text": "Overnight settlement runs the Cobalt billing extension.",
+        "stale": true,
+        "correct": true,
+        "warning_correct": true,
+        "samples_ms": [
+          3.4563,
+          2.7074,
+          2.6307,
+          2.3289,
+          2.0826
+        ]
+      },
+      "cosine": {
+        "text": "Overnight settlement runs the Cobalt billing extension.",
+        "stale": false,
+        "correct": true,
+        "warning_correct": false,
+        "samples_ms": [
+          0.0379,
+          0.0295,
+          0.0315,
+          0.0258,
+          0.0262
+        ]
+      }
+    },
+    {
+      "id": "transitive-chain-3",
+      "category": "dependency",
+      "query": "Which version of PHP runs on the Cobalt service now?",
+      "as_of": "2026-12-01T00:00:00Z",
+      "context": null,
+      "expected": "Cobalt service migrated to PHP 8.3.",
+      "expected_stale": null,
+      "memorymesh": {
+        "text": "Cobalt service migrated to PHP 8.3.",
+        "stale": false,
+        "correct": true,
+        "warning_correct": null,
+        "samples_ms": [
+          5.9151,
+          4.7443,
+          4.5023,
+          3.7397,
+          3.0124
+        ]
+      },
+      "cosine": {
+        "text": "Cobalt service uses PHP 8.1.",
+        "stale": false,
+        "correct": false,
+        "warning_correct": null,
+        "samples_ms": [
+          0.0557,
+          0.0282,
+          0.0543,
+          0.0279,
+          0.041
+        ]
+      }
+    },
+    {
+      "id": "archive-rules-1",
+      "category": "unseen",
+      "query": "How long must executed agreements be retained?",
+      "as_of": "2026-12-01T00:00:00Z",
+      "context": null,
+      "expected": "Retention policy keeps signed contracts for seven years.",
+      "expected_stale": null,
+      "memorymesh": {
+        "text": "Retention policy keeps signed contracts for seven years.",
+        "stale": false,
+        "correct": true,
+        "warning_correct": null,
+        "samples_ms": [
+          3.5348,
+          3.5762,
+          3.6629,
+          4.0634,
+          3.8986
+        ]
+      },
+      "cosine": {
+        "text": "Retention policy keeps signed contracts for seven years.",
+        "stale": false,
+        "correct": true,
+        "warning_correct": null,
+        "samples_ms": [
+          0.0385,
+          0.0158,
+          0.0394,
+          0.0177,
+          0.0465
+        ]
+      }
+    },
+    {
+      "id": "archive-rules-2",
+      "category": "unseen",
+      "query": "When should unpublished marketing images be removed?",
+      "as_of": "2026-12-01T00:00:00Z",
+      "context": null,
+      "expected": "Marketing policy keeps draft photos for thirty days.",
+      "expected_stale": null,
+      "memorymesh": {
+        "text": "Marketing policy keeps draft photos for thirty days.",
+        "stale": false,
+        "correct": true,
+        "warning_correct": null,
+        "samples_ms": [
+          4.5918,
+          4.4578,
+          2.992,
+          2.5353,
+          2.1689
+        ]
+      },
+      "cosine": {
+        "text": "Marketing policy keeps draft photos for thirty days.",
+        "stale": false,
+        "correct": true,
+        "warning_correct": null,
+        "samples_ms": [
+          0.0419,
+          0.0195,
+          0.0391,
+          0.0168,
+          0.0279
+        ]
+      }
+    },
+    {
+      "id": "archive-rules-3",
+      "category": "unseen",
+      "query": "What's the retention period for login audit trails?",
+      "as_of": "2026-12-01T00:00:00Z",
+      "context": null,
+      "expected": "Audit policy keeps access logs for ninety days.",
+      "expected_stale": null,
+      "memorymesh": {
+        "text": "Audit policy keeps access logs for ninety days.",
+        "stale": false,
+        "correct": true,
+        "warning_correct": null,
+        "samples_ms": [
+          4.5745,
+          2.851,
+          2.9804,
+          2.6296,
+          3.4186
+        ]
+      },
+      "cosine": {
+        "text": "Audit policy keeps access logs for ninety days.",
+        "stale": false,
+        "correct": true,
+        "warning_correct": null,
+        "samples_ms": [
+          0.0343,
+          0.0148,
+          0.0314,
+          0.0131,
+          0.0436
+        ]
+      }
+    },
+    {
+      "id": "public-facilities-1",
+      "category": "unseen",
+      "query": "Where do I hand back my audio guide when leaving?",
+      "as_of": "2026-12-01T00:00:00Z",
+      "context": null,
+      "expected": "Museum visitors return audio guides at the south exit.",
+      "expected_stale": null,
+      "memorymesh": {
+        "text": "Museum visitors return audio guides at the south exit.",
+        "stale": false,
+        "correct": true,
+        "warning_correct": null,
+        "samples_ms": [
+          5.3146,
+          3.5793,
+          2.5969,
+          2.5052,
+          3.2895
+        ]
+      },
+      "cosine": {
+        "text": "Museum visitors return audio guides at the south exit.",
+        "stale": false,
+        "correct": true,
+        "warning_correct": null,
+        "samples_ms": [
+          0.0699,
+          0.0264,
+          0.085,
+          0.0223,
+          0.0661
+        ]
+      }
+    },
+    {
+      "id": "public-facilities-2",
+      "category": "unseen",
+      "query": "Where can museum visitors put their bags?",
+      "as_of": "2026-12-01T00:00:00Z",
+      "context": null,
+      "expected": "Museum visitors store backpacks in the ground-floor lockers.",
+      "expected_stale": null,
+      "memorymesh": {
+        "text": "Museum visitors store backpacks in the ground-floor lockers.",
+        "stale": false,
+        "correct": true,
+        "warning_correct": null,
+        "samples_ms": [
+          6.2599,
+          5.0501,
+          4.4752,
+          4.5232,
+          5.0436
+        ]
+      },
+      "cosine": {
+        "text": "Museum visitors store backpacks in the ground-floor lockers.",
+        "stale": false,
+        "correct": true,
+        "warning_correct": null,
+        "samples_ms": [
+          0.05,
+          0.0222,
+          0.0535,
+          0.0237,
+          0.0711
+        ]
+      }
+    },
+    {
+      "id": "public-facilities-3",
+      "category": "unseen",
+      "query": "Where should a member pick up a timed entry ticket?",
+      "as_of": "2026-12-01T00:00:00Z",
+      "context": null,
+      "expected": "Museum members collect timed tickets at the info desk.",
+      "expected_stale": null,
+      "memorymesh": {
+        "text": "Museum members collect timed tickets at the info desk.",
+        "stale": false,
+        "correct": true,
+        "warning_correct": null,
+        "samples_ms": [
+          6.4448,
+          4.6971,
+          7.8068,
+          4.029,
+          3.1806
+        ]
+      },
+      "cosine": {
+        "text": "Museum members collect timed tickets at the info desk.",
+        "stale": false,
+        "correct": true,
+        "warning_correct": null,
+        "samples_ms": [
+          0.0783,
+          0.0315,
+          0.0702,
+          0.0284,
+          0.0436
+        ]
+      }
+    },
+    {
+      "id": "grant-program-1",
+      "category": "unseen",
+      "query": "What is the final date to submit the seed grant application?",
+      "as_of": "2026-12-01T00:00:00Z",
+      "context": null,
+      "expected": "The seed grant closes on October 18.",
+      "expected_stale": null,
+      "memorymesh": {
+        "text": "The seed grant closes on October 18.",
+        "stale": false,
+        "correct": true,
+        "warning_correct": null,
+        "samples_ms": [
+          3.3379,
+          2.2772,
+          2.5847,
+          3.1466,
+          3.1545
+        ]
+      },
+      "cosine": {
+        "text": "The seed grant closes on October 18.",
+        "stale": false,
+        "correct": true,
+        "warning_correct": null,
+        "samples_ms": [
+          0.0392,
+          0.0151,
+          0.0416,
+          0.019,
+          0.0401
+        ]
+      }
+    },
+    {
+      "id": "grant-program-2",
+      "category": "unseen",
+      "query": "Who is eligible to apply for the seed grant?",
+      "as_of": "2026-12-01T00:00:00Z",
+      "context": null,
+      "expected": "The seed grant accepts first-year graduate teams.",
+      "expected_stale": null,
+      "memorymesh": {
+        "text": "The seed grant accepts first-year graduate teams.",
+        "stale": false,
+        "correct": true,
+        "warning_correct": null,
+        "samples_ms": [
+          5.6423,
+          3.9963,
+          3.2675,
+          2.6393,
+          2.2937
+        ]
+      },
+      "cosine": {
+        "text": "The seed grant accepts first-year graduate teams.",
+        "stale": false,
+        "correct": true,
+        "warning_correct": null,
+        "samples_ms": [
+          0.0598,
+          0.0259,
+          0.0351,
+          0.017,
+          0.0271
+        ]
+      }
+    },
+    {
+      "id": "grant-program-3",
+      "category": "unseen",
+      "query": "Which expenses are covered by travel grants?",
+      "as_of": "2026-12-01T00:00:00Z",
+      "context": null,
+      "expected": "Travel grants reimburse rail fares and conference registration.",
+      "expected_stale": null,
+      "memorymesh": {
+        "text": "Travel grants reimburse rail fares and conference registration.",
+        "stale": false,
+        "correct": true,
+        "warning_correct": null,
+        "samples_ms": [
+          4.7669,
+          5.4284,
+          3.8656,
+          3.266,
+          2.9242
+        ]
+      },
+      "cosine": {
+        "text": "Travel grants reimburse rail fares and conference registration.",
+        "stale": false,
+        "correct": true,
+        "warning_correct": null,
+        "samples_ms": [
+          0.0565,
+          0.0203,
+          0.0624,
+          0.0178,
+          0.0298
+        ]
+      }
+    }
+  ]
+}

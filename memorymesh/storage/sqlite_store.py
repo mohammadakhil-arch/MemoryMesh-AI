@@ -7,6 +7,7 @@ import sqlite3
 from typing import Iterator, Optional
 
 from memorymesh.config import DEFAULT_DB_PATH
+from memorymesh.core.confidence import reinforce_confidence
 from memorymesh.models import (
     DecisionAuditRecord,
     EdgeType,
@@ -18,7 +19,14 @@ from memorymesh.models import (
     ResolutionAction,
     SourceRecord,
     SourceType,
+    parse_timestamp,
 )
+
+
+def _validate_interval(start: str, end: Optional[str]) -> None:
+    start_time = parse_timestamp(start)
+    if end is not None and parse_timestamp(end) < start_time:
+        raise ValueError("valid_to must be on or after valid_from.")
 
 SCHEMA_SQL = """
 CREATE TABLE IF NOT EXISTS sources (
@@ -192,8 +200,18 @@ class SQLiteMemoryStore:
         self,
         memory: MemoryRecord,
         record_initial_provenance: bool = True,
+        *,
+        lineage_edge: Optional[MemoryEdge] = None,
     ) -> MemoryRecord:
+        _validate_interval(memory.valid_from, memory.valid_to)
         with self._connect() as conn:
+            if lineage_edge is not None:
+                conn.execute("BEGIN IMMEDIATE")
+                prior = conn.execute(
+                    "SELECT 1 FROM memories WHERE superseded_by = ?", (memory.superseded_by,)
+                ).fetchone()
+                if prior is not None:
+                    raise ValueError("Historical lineage changed. Reanalyze the claim and retry.")
             conn.execute(
                 """
                 INSERT INTO memories (
@@ -229,21 +247,9 @@ class SQLiteMemoryStore:
                     source_confidence=memory.confidence,
                     observed_at=memory.valid_from,
                 )
-                conn.execute(
-                    """
-                    INSERT INTO memory_provenance_events (
-                        event_id, memory_id, source_id, stance, source_confidence, observed_at
-                    ) VALUES (?, ?, ?, ?, ?, ?)
-                    """,
-                    (
-                        event.event_id,
-                        event.memory_id,
-                        event.source_id,
-                        event.stance.value,
-                        event.source_confidence,
-                        event.observed_at,
-                    ),
-                )
+                self._insert_provenance_event(conn, event)
+            if lineage_edge is not None:
+                self._insert_edge(conn, lineage_edge)
         return memory
 
     def get_memory(self, memory_id: str) -> Optional[MemoryRecord]:
@@ -295,6 +301,13 @@ class SQLiteMemoryStore:
 
         params.append(memory_id)
         with self._connect() as conn:
+            if valid_to is not None:
+                conn.execute("BEGIN IMMEDIATE")
+                row = conn.execute(
+                    "SELECT valid_from FROM memories WHERE memory_id = ?", (memory_id,)
+                ).fetchone()
+                if row is not None:
+                    _validate_interval(row["valid_from"], valid_to)
             cursor = conn.execute(
                 f"UPDATE memories SET {', '.join(updates)} WHERE memory_id = ?",
                 params,
@@ -343,16 +356,19 @@ class SQLiteMemoryStore:
         if source_id is not None:
             clauses.append("source_id = ?")
             params.append(source_id)
-        if as_of is not None:
-            clauses.append("valid_from <= ? AND (valid_to IS NULL OR valid_to > ?)")
-            params.extend([as_of, as_of])
-
         where_sql = f"WHERE {' AND '.join(clauses)}" if clauses else ""
         with self._connect() as conn:
             rows = conn.execute(
                 f"SELECT * FROM memories {where_sql} ORDER BY valid_from DESC, ingested_at DESC",
                 params,
             ).fetchall()
+        if as_of is not None:
+            timestamp = parse_timestamp(as_of)
+            rows = [
+                row for row in rows
+                if parse_timestamp(row["valid_from"]) <= timestamp
+                and (row["valid_to"] is None or timestamp < parse_timestamp(row["valid_to"]))
+            ]
         return [self._row_to_memory(r) for r in rows]
 
     # ------------------------------------------------------------------
@@ -360,23 +376,27 @@ class SQLiteMemoryStore:
     # ------------------------------------------------------------------
     def add_edge(self, edge: MemoryEdge) -> MemoryEdge:
         with self._connect() as conn:
-            conn.execute(
-                """
-                INSERT INTO memory_edges (
-                    edge_id, from_memory_id, to_memory_id, edge_type, weight, rationale, created_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?)
-                """,
-                (
-                    edge.edge_id,
-                    edge.from_memory_id,
-                    edge.to_memory_id,
-                    edge.edge_type.value,
-                    edge.weight,
-                    edge.rationale,
-                    edge.created_at,
-                ),
-            )
+            self._insert_edge(conn, edge)
         return edge
+
+    @staticmethod
+    def _insert_edge(conn: sqlite3.Connection, edge: MemoryEdge) -> None:
+        conn.execute(
+            """
+            INSERT INTO memory_edges (
+                edge_id, from_memory_id, to_memory_id, edge_type, weight, rationale, created_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                edge.edge_id,
+                edge.from_memory_id,
+                edge.to_memory_id,
+                edge.edge_type.value,
+                edge.weight,
+                edge.rationale,
+                edge.created_at,
+            ),
+        )
 
     def list_edges(
         self,
@@ -413,22 +433,57 @@ class SQLiteMemoryStore:
     # ------------------------------------------------------------------
     def add_provenance_event(self, event: ProvenanceEvent) -> ProvenanceEvent:
         with self._connect() as conn:
-            conn.execute(
-                """
-                INSERT INTO memory_provenance_events (
-                    event_id, memory_id, source_id, stance, source_confidence, observed_at
-                ) VALUES (?, ?, ?, ?, ?, ?)
-                """,
-                (
-                    event.event_id,
-                    event.memory_id,
-                    event.source_id,
-                    event.stance.value,
-                    event.source_confidence,
-                    event.observed_at,
-                ),
-            )
+            self._insert_provenance_event(conn, event)
         return event
+
+    def record_support(self, event: ProvenanceEvent) -> tuple[MemoryRecord, str]:
+        """Record the attestation and boost confidence once per supporting source."""
+        with self._connect() as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            row = conn.execute(
+                "SELECT * FROM memories WHERE memory_id = ?", (event.memory_id,)
+            ).fetchone()
+            if row is None:
+                raise KeyError(f"Memory '{event.memory_id}' not found.")
+            memory = self._row_to_memory(row)
+            prior_support = conn.execute(
+                """
+                SELECT 1 FROM memory_provenance_events
+                WHERE memory_id = ? AND source_id = ?
+                AND stance IN ('ASSERTS', 'SUPPORTS', 'UPDATES')
+                LIMIT 1
+                """,
+                (event.memory_id, event.source_id),
+            ).fetchone()
+            reason = "Source already supports this memory; confidence is unchanged."
+            if event.source_id != memory.source_id and prior_support is None:
+                memory.confidence, reason = reinforce_confidence(
+                    memory.confidence, event.source_confidence
+                )
+                conn.execute(
+                    "UPDATE memories SET confidence = ? WHERE memory_id = ?",
+                    (memory.confidence, memory.memory_id),
+                )
+            self._insert_provenance_event(conn, event)
+        return memory, reason
+
+    @staticmethod
+    def _insert_provenance_event(conn: sqlite3.Connection, event: ProvenanceEvent) -> None:
+        conn.execute(
+            """
+            INSERT INTO memory_provenance_events (
+                event_id, memory_id, source_id, stance, source_confidence, observed_at
+            ) VALUES (?, ?, ?, ?, ?, ?)
+            """,
+            (
+                event.event_id,
+                event.memory_id,
+                event.source_id,
+                event.stance.value,
+                event.source_confidence,
+                event.observed_at,
+            ),
+        )
 
     def get_provenance_events(self, memory_id: str) -> list[ProvenanceEvent]:
         with self._connect() as conn:
@@ -516,14 +571,22 @@ class SQLiteMemoryStore:
         old_memory_id: str,
         new_memory: MemoryRecord,
         rationale: str,
+        *,
+        is_modification: bool = False,
     ) -> MemoryEdge:
-        """Persist new_memory, mark old_memory HISTORICAL with valid_to, and link SUPERSEDES edge."""
+        """Create a successor, close the target interval, and record lineage atomically."""
+        _validate_interval(new_memory.valid_from, new_memory.valid_to)
         with self._connect() as conn:
+            conn.execute("BEGIN IMMEDIATE")
             old_row = conn.execute(
-                "SELECT memory_id FROM memories WHERE memory_id = ?", (old_memory_id,)
+                "SELECT valid_from, superseded_by FROM memories WHERE memory_id = ?",
+                (old_memory_id,),
             ).fetchone()
             if not old_row:
                 raise KeyError(f"Memory '{old_memory_id}' not found.")
+            if old_row["superseded_by"] is not None:
+                raise ValueError("The target already has a successor. Reanalyze the claim and retry.")
+            _validate_interval(old_row["valid_from"], new_memory.valid_from)
 
             conn.execute(
                 """
@@ -559,7 +622,7 @@ class SQLiteMemoryStore:
                 WHERE memory_id = ?
                 """,
                 (
-                    MemoryStatus.HISTORICAL.value,
+                    (MemoryStatus.MODIFIED if is_modification else MemoryStatus.HISTORICAL).value,
                     new_memory.valid_from,
                     new_memory.memory_id,
                     old_memory_id,
@@ -568,7 +631,7 @@ class SQLiteMemoryStore:
             edge = MemoryEdge(
                 from_memory_id=new_memory.memory_id,
                 to_memory_id=old_memory_id,
-                edge_type=EdgeType.SUPERSEDES,
+                edge_type=EdgeType.MODIFIES if is_modification else EdgeType.SUPERSEDES,
                 rationale=rationale,
             )
             conn.execute(
@@ -594,21 +657,7 @@ class SQLiteMemoryStore:
                 source_confidence=new_memory.confidence,
                 observed_at=new_memory.valid_from,
             )
-            conn.execute(
-                """
-                INSERT INTO memory_provenance_events (
-                    event_id, memory_id, source_id, stance, source_confidence, observed_at
-                ) VALUES (?, ?, ?, ?, ?, ?)
-                """,
-                (
-                    prov.event_id,
-                    prov.memory_id,
-                    prov.source_id,
-                    prov.stance.value,
-                    prov.source_confidence,
-                    prov.observed_at,
-                ),
-            )
+            self._insert_provenance_event(conn, prov)
         return edge
 
     # ------------------------------------------------------------------

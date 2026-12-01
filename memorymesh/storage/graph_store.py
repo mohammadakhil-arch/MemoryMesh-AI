@@ -1,9 +1,11 @@
 """NetworkX knowledge graph synchronized with SQLiteMemoryStore."""
 
 from collections import Counter, deque
+from datetime import datetime
 import networkx as nx
 
-from memorymesh.models import EdgeType, MemoryEdge, MemoryRecord
+from memorymesh.core.confidence import stale_dependency_confidence
+from memorymesh.models import EdgeType, MemoryEdge, MemoryRecord, parse_timestamp
 from memorymesh.storage.sqlite_store import SQLiteMemoryStore
 
 DEPENDENCY_EDGE_TYPES = {EdgeType.DEPENDS_ON.value, EdgeType.DERIVED_FROM.value}
@@ -38,6 +40,7 @@ class MemoryGraphStore:
             confidence=memory.confidence,
             valid_from=memory.valid_from,
             valid_to=memory.valid_to,
+            superseded_by=memory.superseded_by,
             context_scope=memory.context_scope,
             source_id=memory.source_id,
             is_dependent_stale=memory.is_dependent_stale,
@@ -77,6 +80,22 @@ class MemoryGraphStore:
                     if recursive:
                         queue.append(u)
         return dependents
+
+    def stale_dependents_at(self, cutoff: datetime) -> set[str]:
+        """Find dependents of successors that have taken effect by the cutoff."""
+        stale: set[str] = set()
+        for memory_id, attrs in self.graph.nodes(data=True):
+            end = attrs.get("valid_to")
+            if attrs.get("superseded_by") and end and parse_timestamp(end) <= cutoff:
+                stale.update(self.get_dependents(memory_id))
+        return stale
+
+    @staticmethod
+    def project_staleness(memory: MemoryRecord, stale_ids: set[str]) -> MemoryRecord:
+        if memory.is_dependent_stale or memory.memory_id not in stale_ids:
+            return memory
+        confidence, _ = stale_dependency_confidence(memory.confidence)
+        return memory.model_copy(update={"is_dependent_stale": True, "confidence": confidence})
 
     def get_lineage(self, memory_id: str) -> list[str]:
         """Return connected memory IDs along SUPERSEDES and MODIFIES edges."""
