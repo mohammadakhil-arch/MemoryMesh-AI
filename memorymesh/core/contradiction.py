@@ -427,7 +427,7 @@ class ContradictionEngine:
         ):
             if incoming_reliability + 0.15 < target_memory.confidence:
                 action = ResolutionAction.REJECT
-            elif incoming_fact.valid_from >= target_memory.valid_from:
+            elif incoming_fact.valid_from > target_memory.valid_from:
                 action = ResolutionAction.REPLACE
             else:
                 action = ResolutionAction.CONTEST
