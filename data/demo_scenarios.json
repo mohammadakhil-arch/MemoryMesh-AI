@@ -1,0 +1,126 @@
+{
+  "name": "MemoryMesh Hackathon Core Conflict Demo",
+  "description": "Demonstrates CREATE, REINFORCE, REPLACE, MODIFY, COEXIST, REJECT, CONTEST, and dependency staleness cascade.",
+  "steps": [
+    {
+      "id": "step_1",
+      "text": "Server A uses Python 3.10.",
+      "source_name": "ci_cd_pipeline",
+      "source_type": "system_log",
+      "valid_from": "2025-01-10T09:00:00+00:00",
+      "context_scope": {"env": "prod"},
+      "depends_on_step": null,
+      "expected_action": "CREATE"
+    },
+    {
+      "id": "step_2",
+      "text": "Billing worker requires Python 3.10 wheels.",
+      "source_name": "ci_cd_pipeline",
+      "source_type": "system_log",
+      "valid_from": "2025-02-01T10:00:00+00:00",
+      "context_scope": {"env": "prod"},
+      "depends_on_step": "step_1",
+      "expected_action": "CREATE"
+    },
+    {
+      "id": "step_3",
+      "text": "Auth service uses JWT RS256.",
+      "source_name": "security_admin",
+      "source_type": "admin",
+      "valid_from": "2025-03-01T12:00:00+00:00",
+      "context_scope": {"env": "prod"},
+      "depends_on_step": null,
+      "expected_action": "CREATE"
+    },
+    {
+      "id": "step_4",
+      "text": "Auth service uses JWT RS256.",
+      "source_name": "infra_audit_log",
+      "source_type": "system_log",
+      "valid_from": "2025-04-15T12:00:00+00:00",
+      "context_scope": {"env": "prod"},
+      "depends_on_step": null,
+      "expected_action": "REINFORCE"
+    },
+    {
+      "id": "step_5",
+      "text": "Auth service uses OAuth1 only.",
+      "source_name": "unverified_slack_rumor",
+      "source_type": "unverified_chat",
+      "valid_from": "2025-05-01T14:00:00+00:00",
+      "context_scope": {"env": "prod"},
+      "depends_on_step": null,
+      "expected_action": "REJECT"
+    },
+    {
+      "id": "step_6",
+      "text": "User prefers dark mode on mobile.",
+      "source_name": "profile_settings",
+      "source_type": "user",
+      "valid_from": "2025-06-01T08:00:00+00:00",
+      "context_scope": {},
+      "depends_on_step": null,
+      "expected_action": "CREATE"
+    },
+    {
+      "id": "step_7",
+      "text": "User prefers light mode on desktop.",
+      "source_name": "profile_settings",
+      "source_type": "user",
+      "valid_from": "2025-06-02T08:00:00+00:00",
+      "context_scope": {},
+      "depends_on_step": null,
+      "expected_action": "COEXIST"
+    },
+    {
+      "id": "step_8",
+      "text": "API rate limit is 100 req/min.",
+      "source_name": "gateway_config",
+      "source_type": "system_log",
+      "valid_from": "2025-07-01T00:00:00+00:00",
+      "context_scope": {"env": "prod"},
+      "depends_on_step": null,
+      "expected_action": "CREATE"
+    },
+    {
+      "id": "step_9",
+      "text": "API rate limit is 100 req/min with burst 150.",
+      "source_name": "gateway_config",
+      "source_type": "system_log",
+      "valid_from": "2025-08-01T00:00:00+00:00",
+      "context_scope": {"env": "prod"},
+      "depends_on_step": null,
+      "expected_action": "MODIFY"
+    },
+    {
+      "id": "step_10",
+      "text": "Server A migrated to Python 3.12.",
+      "source_name": "ci_cd_pipeline",
+      "source_type": "system_log",
+      "valid_from": "2026-06-01T09:00:00+00:00",
+      "context_scope": {"env": "prod"},
+      "depends_on_step": null,
+      "expected_action": "REPLACE"
+    },
+    {
+      "id": "step_11",
+      "text": "Feature flag beta_checkout is enabled.",
+      "source_name": "engineer_alice",
+      "source_type": "user",
+      "valid_from": "2026-09-01T12:00:00+00:00",
+      "context_scope": {"env": "staging"},
+      "depends_on_step": null,
+      "expected_action": "CREATE"
+    },
+    {
+      "id": "step_12",
+      "text": "Feature flag beta_checkout is not enabled.",
+      "source_name": "engineer_bob",
+      "source_type": "user",
+      "valid_from": "2026-09-01T12:00:00+00:00",
+      "context_scope": {"env": "staging"},
+      "depends_on_step": null,
+      "expected_action": "CONTEST"
+    }
+  ]
+}
