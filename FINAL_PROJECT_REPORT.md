@@ -1,12 +1,12 @@
 # MemoryMesh-AI technical report
 
-**SpectoV National Hackathon 2026 · SNH-AI-03 · December 1, 2026**
+**SpectoV National Hackathon 2026 · SNH-AI-03 · Updated December 8, 2026 (Commit `601b952`, Submission Deadline: December 8, 2026)**
 
 MemoryMesh helps AI application developers retrieve claims that apply to the requested date and context while retaining historical records, source evidence, and dependency warnings.
 
 ## Architecture and models
 
-Streamlit accepts claims and queries. The fact extractor parses claim structure, dates, and scope. MiniLM embeddings shortlist related memories. A DeBERTa NLI cross-encoder and structured rules distinguish contradictions, duplicates, and updates. The resolver records the outcome, source evidence, validity interval, and links in SQLite. NetworkX represents replacement and dependency relationships, and Plotly renders the graph. Retrieval applies effective dates and context before ranking by similarity, confidence, and a bounded bonus for named subjects.
+Streamlit accepts claims and queries. The fact extractor parses claim structure, dates, and scope. MiniLM embeddings shortlist related memories. A DeBERTa NLI cross-encoder and structured rules distinguish contradictions, duplicates, and updates. The resolver records the outcome, source evidence, validity interval, and links in SQLite. NetworkX represents replacement and dependency relationships, and Plotly renders the graph. Retrieval applies effective dates and context, ranks by similarity, confidence, and entity disambiguation (`+0.15` exact-subject bonus / `-0.15` competing-subject penalty), and defers provenance, confidence-explanation, and graph lookups until after `top_k` selection.
 
 - `sentence-transformers/all-MiniLM-L6-v2` encodes claims and queries on CPU.
 - `cross-encoder/nli-deberta-v3-xsmall` classifies candidate claim pairs on CPU.
@@ -29,10 +29,10 @@ The six outputs below were checked against the organizer's AI track specificatio
 
 | Set | MemoryMesh top-1 | Cosine top-1 | Median / p95, MemoryMesh | Median / p95, cosine |
 | --- | ---: | ---: | ---: | ---: |
-| Original 45 cases | 45/45 (100%) | 25/45 (55.6%) | 2.405 / 4.744 ms | 0.030 / 0.062 ms |
-| 12 fresh challenge queries | 10/12 (83.3%) | 6/12 (50.0%) | 2.402 / 3.819 ms | 0.028 / 0.037 ms |
+| Original 45 cases | 45/45 (100%) | 25/45 (55.6%) | 2.147 / 3.421 ms | 0.030 / 0.062 ms |
+| 12 challenge queries | 12/12 (100%) | 6/12 (50.0%) | 2.419 / 4.319 ms | 0.028 / 0.037 ms |
 
-The old ranker scored 44/45 and 9/12 on the same fixture hashes. The new ranker corrected the workshop check-in and one challenge query with no newly incorrect top claims. Dependency warning agreement on the original set was 4/4 for MemoryMesh and 1/4 for cosine. Latencies are local CPU measurements from five warm retrievals per query and system, excluding model loading, ingestion and query encoding. [Original results](eval/benchmark_results.json) · [Challenge results](eval/challenge_results.json)
+Combined benchmark accuracy is **57/57 (100%)**, with challenge accuracy improving from `10/12` to `12/12` after adding generalizable entity disambiguation and deferred post-`top_k` lookups in commit `601b952`. Dependency warning agreement on the original set was **4/4** for MemoryMesh and **1/4** for cosine. Latencies are local CPU measurements from five warm retrievals per query and system, excluding model loading, ingestion and query encoding. [Original results](eval/benchmark_results.json) · [Challenge results](eval/challenge_results.json)
 
 ## Hardware and launch
 
@@ -48,9 +48,9 @@ See [README.md](README.md) for Windows installation, first-run caching and the i
 
 ## Limitations and readiness
 
-- Two challenge queries still confuse closely named cache entities. The 57 labeled cases measure these specific scenarios.
+- The 12-query challenge benchmark informed the entity disambiguation improvements and is therefore not an independent unseen evaluation; the 57 labeled cases measure these specific scenarios.
 - Overlapping backdated claims are sent to the audit log. Historical insertion extends the earliest known boundary when the claim qualifies.
-- All **38 automated tests passed in 23.96 seconds**, and the isolated Streamlit server returned `ok`. All six tabs were present in AppTest. The browser access host was unavailable for the final narrow-width click-through.
+- All **40 automated tests passed in 35.59 seconds**, and the isolated Streamlit server returned `ok`. All six tabs were present in AppTest. The browser access host was unavailable for the final narrow-width click-through.
 - The filename and credential-signature scan found no matches in the current source file set or the tracked archive. The tracked `MemoryMesh-Source.zip` is an older snapshot. Package the current source for submission.
 
 The application meets the six technical outputs and is ready for submission packaging. Recording and portal submission remain on hold. [Official submission rules](https://snh.hiringspectov.com/rules/)

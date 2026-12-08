@@ -35,12 +35,12 @@ Both systems receive the same claims and query text and use the same embedding m
 
 | Set | MemoryMesh top-1 | Cosine top-1 | MemoryMesh median / p95 | Cosine median / p95 |
 | --- | ---: | ---: | ---: | ---: |
-| Original benchmark | 45/45 (100%) | 25/45 (55.6%) | 2.405 / 4.744 ms | 0.030 / 0.062 ms |
-| Challenge queries | 10/12 (83.3%) | 6/12 (50.0%) | 2.402 / 3.819 ms | 0.028 / 0.037 ms |
+| Original benchmark | 45/45 (100%) | 25/45 (55.6%) | 2.147 / 3.421 ms | 0.030 / 0.062 ms |
+| Challenge queries | 12/12 (100%) | 6/12 (50.0%) | 2.419 / 4.319 ms | 0.028 / 0.037 ms |
 
 These timings are from the local CPU with five measured retrievals per query and system. They include MemoryMesh's SQLite reads and ranking and the baseline's in-memory vector scan. They exclude ingestion, model loading, and query embedding computation.
 
-The subject-match bonus fixed the workshop check-in miss and one challenge query. The original set improved from 44/45 and the challenge set from 9/12, with every previously correct case remaining correct. On the original set, dependency warning agreement was 4/4 for MemoryMesh and 1/4 for cosine. Two [challenge queries](eval/challenge_cases.json) still confuse similarly named Helios caches. The Dashboard's **Benchmark & Evaluation** selector shows both reports, including category scores and errors. [Original results](eval/benchmark_results.json) · [Challenge results](eval/challenge_results.json)
+On commit `601b952`, MemoryMesh reaches **57/57** combined (**45/45** original, **12/12** challenge, up from `10/12`) via generalizable entity disambiguation (`+0.15` exact-subject bonus and `-0.15` penalty for competing named subjects) and defers provenance, confidence-explanation, and graph relationship lookups until after `top_k` selection. On the original set, dependency warning agreement is **4/4** for MemoryMesh and **1/4** for cosine. Because the challenge benchmark informed these disambiguation improvements, it is not an independent unseen evaluation. The Dashboard's **Benchmark & Evaluation** selector shows both reports, including category scores and errors. [Original results](eval/benchmark_results.json) · [Challenge results](eval/challenge_results.json)
 
 The [final technical report](FINAL_PROJECT_REPORT.md) maps the implementation and verification to the six official SNH-AI-03 expected outputs. Use the current source tree for packaging. The earlier tracked source archive predates these changes.
 

@@ -1,7 +1,8 @@
 # MemoryMesh — Project Status (`SNH-AI-03`)
 
-**Last Updated:** 2026-12-01  
-**Target Freeze:** 2026-12-05 (Submission Deadline: 2026-12-06)  
+**Last Updated:** 2026-12-08  
+**Target Freeze:** 2026-12-05 (Submission Deadline: 2026-12-08)  
+**Latest Implementation Commit:** `601b952`  
 **Current Phase:** Final technical verification complete — ready for submission packaging
 
 ---
@@ -39,11 +40,12 @@
 
 ---
 
-## Retrieval Benchmark (2026-12-01)
+## Retrieval Benchmark & Final Verification (Updated 2026-12-08, Commit `601b952`)
 
-The original **45 queries across 15 scenarios** and their labels were preserved. A separate fixture contains **12 challenge queries**. On the same fixture hashes, the subject-match bonus improved MemoryMesh from **44/45 to 45/45** on the original and from **9/12 to 10/12** on the challenge set. No previously correct result became incorrect. Cosine-only accuracy was **25/45** and **6/12**, respectively.
-
-Final warm median / p95 retrieval was **2.405 / 4.744 ms** for MemoryMesh and **0.030 / 0.062 ms** for cosine on the original set. On the challenge set it was **2.402 / 3.819 ms** and **0.028 / 0.037 ms**, respectively. The Dashboard lets users choose either measured report and inspect errors. See [README.md](README.md) for the timing scope.
+- **Combined benchmark:** **57/57 (100%)** — **45/45 (100%)** on the original set and **12/12 (100%)** on the challenge set (improved from `10/12`). Cosine-only baseline scored **25/45** and **6/12**, respectively; dependency warning agreement was **4/4** for MemoryMesh (vs. **1/4** cosine).
+- **Warm retrieval latency (median / p95):** **2.147 / 3.421 ms** on the original set and **2.419 / 4.319 ms** on the challenge set.
+- **Improvements in `601b952`:** Generalizable entity disambiguation (`+0.15` exact-subject bonus / `-0.15` competing-subject mismatch penalty) and deferred provenance, confidence-explanation, and graph relationship lookups until after `top_k` selection. Because the challenge benchmark informed these improvements, it is not an independent unseen evaluation.
+- **Automated tests:** **40/40 passed in 35.59 seconds** (including regression tests for nested/similar entities and deferred `top_k` lookups).
 
 ## Temporal and UI improvements (2026-12-01)
 
@@ -59,9 +61,9 @@ Final warm median / p95 retrieval was **2.405 / 4.744 ms** for MemoryMesh and **
 
 ---
 
-## Final Verification (2026-12-01)
+## Final Verification (2026-12-08)
 
-- The full offline suite passed **38 tests in 23.96 seconds**. AppTest covered all six navigation labels, Dashboard report selection, graph rendering, ingestion, current search, time travel and replacement audit. The isolated Streamlit server returned `ok`.
+- The full offline suite passed **40 tests in 35.59 seconds**. AppTest covered all six navigation labels, Dashboard report selection, graph rendering, ingestion, current search, time travel and replacement audit. The isolated Streamlit server returned `ok`.
 - The installed dependencies passed `pip check` and a requirements dry run with indexes disabled. The pytest range now includes the tested 9.2 release. A fresh install from an empty environment was outside this verification.
 - The tracked source and archive were scanned for database, model, cache and environment artifacts and common credential signatures. No matches were found. The tracked `MemoryMesh-Source.zip` is outdated. Use the current source for packaging.
 - The December 1 screenshot showed all six navigation labels wrapping. The latest browser access host was unavailable, so the final narrow-width visual click-through remains open.
