@@ -337,3 +337,59 @@ def test_subject_matching_respects_word_boundaries_and_specificity() -> None:
         memories[1].memory_id, memories[3].memory_id
     }
     assert _matching_subjects("What label does Atlassian use?", memories) == set()
+
+
+def test_nested_similar_entity_disambiguation(engine: MemoryEngine) -> None:
+    kwargs = dict(
+        source_name="ops",
+        source_type=SourceType.SYSTEM_LOG,
+        valid_from="2026-01-01T00:00:00Z",
+    )
+    engine.ingest("Orion queue uses Kafka.", **kwargs)
+    engine.ingest("Orion staging queue uses RabbitMQ.", **kwargs)
+    engine.ingest("Orion archive queue uses Parquet.", **kwargs)
+
+    staging_hits = engine.query("Does Orion staging queue use Kafka?", top_k=1)
+    assert staging_hits
+    assert staging_hits[0].memory.raw_text == "Orion staging queue uses RabbitMQ."
+
+    base_hits = engine.query("Does Orion queue use Parquet?", top_k=1)
+    assert base_hits
+    assert base_hits[0].memory.raw_text == "Orion queue uses Kafka."
+
+
+def test_deferred_lookups_only_for_top_k(
+    engine: MemoryEngine, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    kwargs = dict(
+        source_name="ops",
+        source_type=SourceType.SYSTEM_LOG,
+        valid_from="2026-01-01T00:00:00Z",
+    )
+    for idx in range(5):
+        engine.ingest(f"Service node-{idx} uses port 800{idx}.", **kwargs)
+
+    prov_calls = 0
+    lineage_calls = 0
+    orig_prov = engine.store.get_provenance_events
+    orig_lineage = engine.graph_store.get_lineage
+
+    def counted_prov(memory_id: str):
+        nonlocal prov_calls
+        prov_calls += 1
+        return orig_prov(memory_id)
+
+    def counted_lineage(memory_id: str):
+        nonlocal lineage_calls
+        lineage_calls += 1
+        return orig_lineage(memory_id)
+
+    monkeypatch.setattr(engine.store, "get_provenance_events", counted_prov)
+    monkeypatch.setattr(engine.graph_store, "get_lineage", counted_lineage)
+
+    hits = engine.query("Which port does service node-2 use?", top_k=1)
+    assert len(hits) == 1
+    assert prov_calls == 1
+    assert lineage_calls == 1
+    assert hits[0].provenance_events
+    assert hits[0].lineage_ids

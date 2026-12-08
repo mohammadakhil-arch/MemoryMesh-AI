@@ -1,15 +1,15 @@
 {
   "dataset": "MemoryMesh challenge evaluation v1",
   "dataset_sha256": "0fb17133a19a75bd129070ec54b8f515c21885e5248329c177e1c88cb6403c81",
-  "measured_at": "2026-12-01T11:57:13+00:00",
+  "measured_at": "2026-12-06T08:56:30+00:00",
   "repetitions": 5,
   "summary": {
     "memorymesh": {
-      "correct": 10,
+      "correct": 12,
       "total": 12,
-      "accuracy": 0.8333333333333334,
-      "median_ms": 2.40245,
-      "p95_ms": 3.819,
+      "accuracy": 1.0,
+      "median_ms": 2.4191000000000003,
+      "p95_ms": 4.3191,
       "warnings_correct": 0,
       "warnings_total": 0
     },
@@ -17,8 +17,8 @@
       "correct": 6,
       "total": 12,
       "accuracy": 0.5,
-      "median_ms": 0.0276,
-      "p95_ms": 0.0374,
+      "median_ms": 0.0402,
+      "p95_ms": 0.0973,
       "warnings_correct": 0,
       "warnings_total": 0
     }
@@ -26,11 +26,11 @@
   "categories": {
     "ambiguous": {
       "memorymesh": {
-        "correct": 4,
+        "correct": 6,
         "total": 6,
-        "accuracy": 0.6666666666666666,
-        "median_ms": 2.6191,
-        "p95_ms": 4.0766,
+        "accuracy": 1.0,
+        "median_ms": 2.4811,
+        "p95_ms": 3.9706,
         "warnings_correct": 0,
         "warnings_total": 0
       },
@@ -38,8 +38,8 @@
         "correct": 3,
         "total": 6,
         "accuracy": 0.5,
-        "median_ms": 0.02765,
-        "p95_ms": 0.0387,
+        "median_ms": 0.04175,
+        "p95_ms": 0.0731,
         "warnings_correct": 0,
         "warnings_total": 0
       }
@@ -49,8 +49,8 @@
         "correct": 3,
         "total": 3,
         "accuracy": 1.0,
-        "median_ms": 2.4673,
-        "p95_ms": 3.5676,
+        "median_ms": 1.7645,
+        "p95_ms": 2.4574,
         "warnings_correct": 0,
         "warnings_total": 0
       },
@@ -58,8 +58,8 @@
         "correct": 3,
         "total": 3,
         "accuracy": 1.0,
-        "median_ms": 0.0276,
-        "p95_ms": 0.0348,
+        "median_ms": 0.035,
+        "p95_ms": 0.0623,
         "warnings_correct": 0,
         "warnings_total": 0
       }
@@ -69,8 +69,8 @@
         "correct": 3,
         "total": 3,
         "accuracy": 1.0,
-        "median_ms": 1.4469,
-        "p95_ms": 2.2846,
+        "median_ms": 2.8796,
+        "p95_ms": 5.5362,
         "warnings_correct": 0,
         "warnings_total": 0
       },
@@ -78,8 +78,8 @@
         "correct": 0,
         "total": 3,
         "accuracy": 0.0,
-        "median_ms": 0.0272,
-        "p95_ms": 0.0403,
+        "median_ms": 0.0413,
+        "p95_ms": 0.1227,
         "warnings_correct": 0,
         "warnings_total": 0
       }
@@ -100,11 +100,11 @@
         "correct": true,
         "warning_correct": null,
         "samples_ms": [
-          3.2516,
-          2.4673,
-          2.3014,
-          2.3597,
-          2.6723
+          2.437,
+          1.8993,
+          1.6272,
+          1.7645,
+          1.9969
         ]
       },
       "cosine": {
@@ -113,11 +113,11 @@
         "correct": true,
         "warning_correct": null,
         "samples_ms": [
-          0.0348,
-          0.0155,
-          0.0295,
-          0.0127,
-          0.031
+          0.0543,
+          0.0194,
+          0.0355,
+          0.0164,
+          0.0375
         ]
       }
     },
@@ -135,11 +135,11 @@
         "correct": true,
         "warning_correct": null,
         "samples_ms": [
-          3.5676,
-          2.7931,
-          2.3203,
-          2.3642,
-          2.3003
+          2.4264,
+          1.748,
+          1.5835,
+          1.5969,
+          2.0572
         ]
       },
       "cosine": {
@@ -148,11 +148,11 @@
         "correct": true,
         "warning_correct": null,
         "samples_ms": [
-          0.0331,
-          0.013,
-          0.0276,
-          0.0126,
-          0.0287
+          0.0423,
+          0.016,
+          0.0321,
+          0.0154,
+          0.035
         ]
       }
     },
@@ -170,11 +170,11 @@
         "correct": true,
         "warning_correct": null,
         "samples_ms": [
-          2.8611,
-          2.3423,
-          2.3901,
-          2.9769,
-          2.4923
+          2.4574,
+          1.7114,
+          1.6938,
+          1.8102,
+          1.7323
         ]
       },
       "cosine": {
@@ -183,11 +183,11 @@
         "correct": true,
         "warning_correct": null,
         "samples_ms": [
-          0.0288,
-          0.0128,
-          0.0262,
-          0.0126,
-          0.0288
+          0.0413,
+          0.0164,
+          0.0403,
+          0.0154,
+          0.0623
         ]
       }
     },
@@ -200,16 +200,16 @@
       "expected": "Helios sandbox cache uses Memcached.",
       "expected_stale": null,
       "memorymesh": {
-        "text": "Helios cache uses Redis.",
+        "text": "Helios sandbox cache uses Memcached.",
         "stale": false,
-        "correct": false,
+        "correct": true,
         "warning_correct": null,
         "samples_ms": [
-          4.2712,
-          2.5999,
-          2.6085,
-          2.3244,
-          2.2835
+          3.054,
+          2.3721,
+          2.2809,
+          1.8628,
+          1.6479
         ]
       },
       "cosine": {
@@ -218,11 +218,11 @@
         "correct": false,
         "warning_correct": null,
         "samples_ms": [
-          0.0316,
-          0.0132,
-          0.0295,
-          0.0134,
-          0.0266
+          0.0653,
+          0.0318,
+          0.0402,
+          0.0175,
+          0.0346
         ]
       }
     },
@@ -240,11 +240,11 @@
         "correct": true,
         "warning_correct": null,
         "samples_ms": [
-          4.0766,
-          3.822,
-          2.6297,
-          2.2574,
-          2.2869
+          2.9476,
+          2.1188,
+          2.6998,
+          2.3644,
+          2.5405
         ]
       },
       "cosine": {
@@ -253,11 +253,11 @@
         "correct": false,
         "warning_correct": null,
         "samples_ms": [
-          0.0312,
-          0.0137,
-          0.0277,
-          0.0126,
-          0.028
+          0.1382,
+          0.0296,
+          0.05,
+          0.0183,
+          0.0577
         ]
       }
     },
@@ -270,16 +270,16 @@
       "expected": "Helios cache uses Redis.",
       "expected_stale": null,
       "memorymesh": {
-        "text": "Helios archive cache uses SQLite.",
+        "text": "Helios cache uses Redis.",
         "stale": false,
-        "correct": false,
+        "correct": true,
         "warning_correct": null,
         "samples_ms": [
-          3.7821,
-          2.4135,
-          2.3446,
-          2.6897,
-          2.726
+          2.6661,
+          2.1263,
+          2.0276,
+          2.1775,
+          1.9069
         ]
       },
       "cosine": {
@@ -288,11 +288,11 @@
         "correct": false,
         "warning_correct": null,
         "samples_ms": [
-          0.0289,
-          0.0129,
-          0.0276,
-          0.0121,
-          0.0286
+          0.0408,
+          0.0162,
+          0.0427,
+          0.0373,
+          0.0428
         ]
       }
     },
@@ -313,11 +313,11 @@
         "correct": true,
         "warning_correct": null,
         "samples_ms": [
-          2.2846,
-          1.5298,
-          1.4469,
-          1.3589,
-          1.3732
+          4.4608,
+          3.2267,
+          5.5362,
+          4.6737,
+          3.4259
         ]
       },
       "cosine": {
@@ -326,11 +326,11 @@
         "correct": false,
         "warning_correct": null,
         "samples_ms": [
-          0.0365,
-          0.0137,
-          0.0341,
-          0.013,
-          0.03
+          0.0896,
+          0.0257,
+          0.1025,
+          0.0413,
+          0.0973
         ]
       }
     },
@@ -351,11 +351,11 @@
         "correct": true,
         "warning_correct": null,
         "samples_ms": [
-          1.9316,
-          1.5097,
-          1.3895,
-          1.432,
-          1.3502
+          4.1086,
+          2.6236,
+          2.1743,
+          1.899,
+          2.1851
         ]
       },
       "cosine": {
@@ -364,11 +364,11 @@
         "correct": false,
         "warning_correct": null,
         "samples_ms": [
-          0.0403,
-          0.0128,
-          0.0269,
-          0.0122,
-          0.0276
+          0.1227,
+          0.0402,
+          0.0454,
+          0.0189,
+          0.0392
         ]
       }
     },
@@ -389,11 +389,11 @@
         "correct": true,
         "warning_correct": null,
         "samples_ms": [
-          1.9475,
-          1.5833,
-          1.3504,
-          1.3529,
-          1.4718
+          3.8699,
+          2.7517,
+          1.7175,
+          2.5538,
+          2.8796
         ]
       },
       "cosine": {
@@ -402,11 +402,11 @@
         "correct": false,
         "warning_correct": null,
         "samples_ms": [
-          0.0374,
-          0.013,
-          0.0272,
-          0.0128,
-          0.029
+          0.0764,
+          0.0155,
+          0.0395,
+          0.0154,
+          0.0637
         ]
       }
     },
@@ -424,11 +424,11 @@
         "correct": true,
         "warning_correct": null,
         "samples_ms": [
-          3.1747,
-          2.8308,
-          3.819,
-          3.0523,
-          2.5338
+          3.9706,
+          2.0413,
+          2.4165,
+          2.2295,
+          2.2323
         ]
       },
       "cosine": {
@@ -437,11 +437,11 @@
         "correct": true,
         "warning_correct": null,
         "samples_ms": [
-          0.0285,
-          0.0124,
-          0.0387,
-          0.0167,
-          0.0287
+          0.0455,
+          0.0176,
+          0.0655,
+          0.0309,
+          0.0459
         ]
       }
     },
@@ -459,11 +459,11 @@
         "correct": true,
         "warning_correct": null,
         "samples_ms": [
-          2.9423,
-          2.393,
-          2.4606,
-          2.3722,
-          2.4119
+          3.0607,
+          3.4303,
+          3.1731,
+          3.1911,
+          2.4217
         ]
       },
       "cosine": {
@@ -472,11 +472,11 @@
         "correct": true,
         "warning_correct": null,
         "samples_ms": [
-          0.0316,
-          0.0129,
-          0.0271,
-          0.0124,
-          0.0283
+          0.0623,
+          0.0234,
+          0.0661,
+          0.0302,
+          0.0453
         ]
       }
     },
@@ -494,11 +494,11 @@
         "correct": true,
         "warning_correct": null,
         "samples_ms": [
-          3.1871,
-          2.4303,
-          2.638,
-          2.7026,
-          2.3851
+          3.0663,
+          2.7207,
+          3.5691,
+          4.3191,
+          2.5446
         ]
       },
       "cosine": {
@@ -507,11 +507,11 @@
         "correct": true,
         "warning_correct": null,
         "samples_ms": [
-          0.0308,
-          0.013,
-          0.0558,
-          0.02,
-          0.0278
+          0.0557,
+          0.0207,
+          0.0731,
+          0.0392,
+          0.0547
         ]
       }
     }

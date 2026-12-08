@@ -101,6 +101,7 @@ class MemoryRetriever:
         subject_matches = _matching_subjects(query_text, [memory for memory, _ in eligible])
 
         stale_ids = graph_store.stale_dependents_at(parse_timestamp(cutoff))
+        scored_candidates: list[tuple[float, MemoryRecord, float, float, float, bool]] = []
         for mem, ctx_score in eligible:
             mem = graph_store.project_staleness(mem, stale_ids)
 
@@ -114,11 +115,20 @@ class MemoryRetriever:
             eff_conf = mem.confidence * (0.85 if mem.is_dependent_stale else 1.0)
             final_score = 0.55 * sem_score + 0.25 * ctx_score + 0.20 * eff_conf
             subject_match = mem.memory_id in subject_matches
-            if subject_match:
-                final_score = min(1.0, final_score + 0.10)
+            if subject_matches:
+                if subject_match:
+                    final_score = min(1.0, final_score + 0.15)
+                elif mem.subject and mem.subject.strip():
+                    final_score = max(0.0, final_score - 0.15)
             if mem.status == MemoryStatus.CONTESTED:
                 final_score *= 0.90
 
+            scored_candidates.append(
+                (final_score, mem, sem_score, ctx_score, eff_conf, subject_match)
+            )
+
+        scored_candidates.sort(key=lambda item: item[0], reverse=True)
+        for final_score, mem, sem_score, ctx_score, eff_conf, subject_match in scored_candidates[:top_k]:
             prov_events = store.get_provenance_events(mem.memory_id)
             src = source_cache.get(mem.source_id)
             base_rel = src.base_reliability if src else mem.confidence
@@ -149,5 +159,4 @@ class MemoryRetriever:
                 )
             )
 
-        hits.sort(key=lambda h: h.final_score, reverse=True)
-        return hits[:top_k]
+        return hits
